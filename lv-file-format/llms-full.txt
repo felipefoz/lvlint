@@ -9,16 +9,69 @@
 - md-5 (0.11)
 - roxmltree (0.21)
 **Features:**
-- default: [md5]
 - md5: [dep:md-5]
+- default: [md5]
 
-Generated: 2026-12-17 10:13:33 UTC  
+Generated: 2026-12-18 07:44:16 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents
 
-### src/heap.rs
+### src\blocks.rs
 
+- pub const GLOBAL_VI_TYPE
+- pub const POLYMORPHIC_VI_TYPE
+- pub struct Lvsr
+- impl Lvsr
+- pub struct Bdpw
+- impl Bdpw
+- pub fn parse_strg_description
+- pub fn parse_conp_type_id
+- pub struct Dthp
+- impl Dthp
+
+### src\bytes.rs
+
+- pub struct Reader
+- impl Reader
+- pub struct Writer
+- impl Writer
+
+### src\default_data.rs
+
+- pub struct DefaultStringValue
+- pub struct DefaultStrings
+- pub fn read_default_strings
+
+### src\error.rs
+
+- pub enum Error
+- impl Error
+- pub type Result
+- impl fmt::Display for Error
+- impl std::error::Error for Error
+- impl From for std::io::Error
+
+### src\heap\arrows.rs
+
+- pub struct LabelArrow
+- pub fn read_label_arrows
+- pub fn validate_front_panel_targets
+
+### src\heap\graph.rs
+
+- pub const MAX_OBJECTS
+- pub const MAX_ENDPOINTS
+- pub const MAX_DEPTH
+- pub struct DiagramGraph
+- pub struct GraphObject
+- pub struct Signal
+- pub enum GraphIssue
+- impl DiagramGraph
+
+### src\heap.rs
+
+- pub mod arrows
 - pub mod graph
 - pub mod tags
 - pub const tags::ARRAY_ELEMENT
@@ -63,21 +116,28 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl NameLabel
 - pub fn type_id
 
-### src/error.rs
+### src\lib.rs
 
-- pub enum Error
-- impl Error
-- pub type Result
-- impl fmt::Display for Error
-- impl std::error::Error for Error
-- impl From for std::io::Error
+- pub mod heap
+- pub mod links
+- pub mod password_hash
+- pub mod vctp
+- pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
+- pub use bytes::{Reader, Writer}
+- pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
+- pub use error::{Error, Result}
+- pub use heap::arrows::{LabelArrow, read_label_arrows, validate_front_panel_targets}
+- pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
+- pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
+- pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
+- pub use path::{PathEncoding, PathKind, Pth}
+- pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
+- pub use vctp::Vctp
+- pub use version::Version
+- pub use vi_tags::SOURCE_ONLY_TAG
+- pub use xml::{XmlDocument, XmlKind}
 
-### src/vi_tags.rs
-
-- pub const SOURCE_ONLY_TAG
-- impl OwnedRsrc
-
-### src/links.rs
+### src\links.rs
 
 - pub const MAX_LINKS
 - pub const NO_PAD_KINDS
@@ -89,7 +149,22 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub struct LinkSection
 - impl LinkSection
 
-### src/rsrc.rs
+### src\password_hash.rs
+
+- pub const DEFAULT_SALT_LIMIT
+- pub struct PasswordSalt
+- impl PasswordSalt
+- impl Fields
+- impl OwnedRsrc
+
+### src\path.rs
+
+- pub enum PathEncoding
+- pub enum PathKind
+- pub struct Pth
+- impl Pth
+
+### src\rsrc.rs
 
 - pub struct Limits
 - impl Default for Limits
@@ -111,34 +186,7 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub struct RsrcBuilder
 - impl RsrcBuilder
 
-### src/lib.rs
-
-- pub mod heap
-- pub mod links
-- pub mod password_hash
-- pub mod vctp
-- pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
-- pub use bytes::{Reader, Writer}
-- pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
-- pub use error::{Error, Result}
-- pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
-- pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
-- pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
-- pub use path::{PathEncoding, PathKind, Pth}
-- pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
-- pub use vctp::Vctp
-- pub use version::Version
-- pub use vi_tags::SOURCE_ONLY_TAG
-- pub use xml::{XmlDocument, XmlKind}
-
-### src/xml.rs
-
-- pub enum XmlKind
-- impl XmlKind
-- pub struct XmlDocument
-- impl XmlDocument
-
-### src/vctp.rs
+### src\vctp.rs
 
 - pub const MAX_VCTP_ENTRIES
 - pub struct Vctp
@@ -146,66 +194,440 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_td_header
 - pub fn read_variable
 
-### src/password_hash.rs
-
-- pub const DEFAULT_SALT_LIMIT
-- pub struct PasswordSalt
-- impl PasswordSalt
-- impl Fields
-- impl OwnedRsrc
-
-### src/default_data.rs
-
-- pub struct DefaultStringValue
-- pub struct DefaultStrings
-- pub fn read_default_strings
-
-### src/path.rs
-
-- pub enum PathEncoding
-- pub enum PathKind
-- pub struct Pth
-- impl Pth
-
-### src/bytes.rs
-
-- pub struct Reader
-- impl Reader
-- pub struct Writer
-- impl Writer
-
-### src/heap/graph.rs
-
-- pub const MAX_OBJECTS
-- pub const MAX_ENDPOINTS
-- pub const MAX_DEPTH
-- pub struct DiagramGraph
-- pub struct GraphObject
-- pub struct Signal
-- pub enum GraphIssue
-- impl DiagramGraph
-
-### src/blocks.rs
-
-- pub const GLOBAL_VI_TYPE
-- pub const POLYMORPHIC_VI_TYPE
-- pub struct Lvsr
-- impl Lvsr
-- pub struct Bdpw
-- impl Bdpw
-- pub fn parse_strg_description
-- pub fn parse_conp_type_id
-- pub struct Dthp
-- impl Dthp
-
-### src/version.rs
+### src\version.rs
 
 - pub struct Version
 - impl Version
 
+### src\vi_tags.rs
+
+- pub const SOURCE_ONLY_TAG
+- impl OwnedRsrc
+
+### src\xml.rs
+
+- pub enum XmlKind
+- impl XmlKind
+- pub struct XmlDocument
+- impl XmlDocument
+
 ---
 
-## src/heap.rs
+## src\blocks.rs
+
+### GLOBAL_VI_TYPE
+
+```rust
+pub const GLOBAL_VI_TYPE: u16
+```
+
+`viType` value identifying a global VI (no connector pane).
+
+### POLYMORPHIC_VI_TYPE
+
+```rust
+pub const POLYMORPHIC_VI_TYPE: u16
+```
+
+`viType` value identifying a polymorphic VI (no connector pane).
+
+### Lvsr
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Lvsr {
+}
+```
+
+Decoded header fields of an `LVSR` save record.
+
+### impl Lvsr
+
+```rust
+impl Lvsr {
+    pub fn parse(payload: &[u8]) -> Result<Self>;
+    pub fn patch_vi_flags2(payload: &mut [u8], update: impl Trait) -> Result<()>;
+    pub fn patch_instrument_state(payload: &mut [u8], update: impl Trait) -> Result<()>;
+    pub fn version_word(&self) -> u32;
+    pub fn version(&self) -> Result<Version>;
+    pub fn exec_flags(&self) -> u32;
+    pub fn vi_flags2(&self) -> u32;
+    pub fn instrument_state(&self) -> u32;
+    pub fn vi_type(&self) -> u16;
+    pub fn separate_compiled_code(&self) -> bool;
+    pub fn debugging_enabled(&self) -> bool;
+    pub fn has_breakpoints(&self) -> bool;
+    pub fn auto_error_handling(&self) -> bool;
+    pub fn is_global(&self) -> bool;
+    pub fn is_polymorphic(&self) -> bool;
+}
+```
+
+
+### Bdpw
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Bdpw {
+}
+```
+
+Decoded `BDPW` block-diagram password metadata without exposing raw hashes.
+
+### impl Bdpw
+
+```rust
+impl Bdpw {
+    pub fn parse(payload: &[u8]) -> Result<Self>;
+    pub fn has_password(&self) -> bool;
+    pub fn chunk_count(&self) -> usize;
+}
+```
+
+
+### parse_strg_description
+
+```rust
+pub fn parse_strg_description(payload: &[u8], version: Version) -> Result<Option<&[u8]>>
+```
+
+Decodes the first string from a `STRG` section 0 payload (the VI description).
+
+Returns `Ok(None)` when the pre-4.0 string list has zero entries.
+
+### parse_conp_type_id
+
+```rust
+pub fn parse_conp_type_id(payload: &[u8]) -> Result<usize>
+```
+
+Decodes the 1-based type index stored in a 2-byte `CONP` payload.
+
+### Dthp
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Dthp {
+    pub count: usize,
+    pub index_shift: usize,
+}
+```
+
+`DTHP`'s `(count, index_shift)` slice of the `VCTP` type pool.
+
+### impl Dthp
+
+```rust
+impl Dthp {
+    pub fn parse(payload: &[u8]) -> Result<Self>;
+}
+```
+
+
+
+## src\bytes.rs
+
+### Reader
+
+```rust
+pub struct Reader<'a> {
+}
+```
+
+A checked cursor for big-endian LabVIEW records.
+
+### impl Reader
+
+```rust
+impl<'a> Reader {
+    pub fn new(bytes: &'a [u8]) -> Self;
+    pub fn position(&self) -> usize;
+    pub fn remaining(&self) -> usize;
+    pub fn take(&mut self, length: usize) -> Result<&'a [u8]>;
+    pub fn u8(&mut self) -> Result<u8>;
+    pub fn u16(&mut self) -> Result<u16>;
+    pub fn u32(&mut self) -> Result<u32>;
+    pub fn count(&mut self, maximum: usize) -> Result<usize>;
+    pub fn pascal_u8(&mut self) -> Result<&'a [u8]>;
+    pub fn pascal_u16(&mut self) -> Result<&'a [u8]>;
+    pub fn align(&mut self, alignment: usize) -> Result<()>;
+}
+```
+
+
+### Writer
+
+```rust
+#[derive(Default)]
+pub struct Writer {
+}
+```
+
+A small big-endian record writer with LabVIEW alignment and Pascal strings.
+
+### impl Writer
+
+```rust
+impl Writer {
+    pub fn new() -> Self;
+    pub fn position(&self) -> usize;
+    pub fn bytes(&mut self, bytes: &[u8]);
+    pub fn u8(&mut self, value: u8);
+    pub fn u16(&mut self, value: u16);
+    pub fn u32(&mut self, value: u32);
+    pub fn pascal_u8(&mut self, value: &[u8]) -> Result<()>;
+    pub fn pascal_u16(&mut self, value: &[u8]) -> Result<()>;
+    pub fn align(&mut self, alignment: usize) -> Result<()>;
+    pub fn finish(self) -> Vec<u8>;
+}
+```
+
+
+
+## src\default_data.rs
+
+### DefaultStringValue
+
+```rust
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DefaultStringValue {
+    pub object: Option<ObjectId>,
+    pub type_index: usize,
+    pub field_path: Vec<usize>,
+    pub labels: Vec<Vec<u8>>,
+    pub bytes: Vec<u8>,
+}
+```
+
+A raw string default and its location among the VI's front-panel controls.
+
+### DefaultStrings
+
+```rust
+#[derive(Debug, Default)]
+pub struct DefaultStrings {
+    pub values: Vec<DefaultStringValue>,
+    pub undecodable: Vec<(usize, Error)>,
+}
+```
+
+Decoded strings and errors for individual controls that could not be decoded.
+
+### read_default_strings
+
+```rust
+pub fn read_default_strings(types: &Vctp, dthp: Dthp, controls: &[ControlDefault], version: Version) -> Result<DefaultStrings>
+```
+
+Decodes the string defaults of front-panel controls.
+
+`dthp` is the `DTHP` block's `(count, index_shift)` slice of `VCTP`.
+A control TypeID outside the slice or top-level type list is an error.
+Unsupported, malformed, or trailing control values are reported in
+`undecodable` without preventing other controls from being decoded.
+
+
+## src\error.rs
+
+### Error
+
+```rust
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Error {
+    Malformed(Cow<'static, str>),
+    Unsupported(Cow<'static, str>),
+    Limit(Cow<'static, str>),
+}
+```
+
+A format parsing error classified by whether input is malformed, unsupported, or over limit.
+
+### impl Error
+
+```rust
+impl Error {
+    pub fn malformed(message: impl Trait) -> Self;
+    pub fn unsupported(message: impl Trait) -> Self;
+    pub fn limit(message: impl Trait) -> Self;
+}
+```
+
+
+### Result
+
+```rust
+pub type Result<T> = std::result::Result<T, Error>
+```
+
+The result type used by the shared format crate.
+
+### impl fmt::Display for Error
+
+```rust
+impl fmt::Display for Error {
+}
+```
+
+
+### impl std::error::Error for Error
+
+```rust
+impl std::error::Error for Error {
+}
+```
+
+
+### impl From<Error> for std::io::Error
+
+```rust
+impl From<Error> for std::io::Error {
+}
+```
+
+
+
+## src\heap\arrows.rs
+
+### LabelArrow
+
+```rust
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LabelArrow {
+    pub text: Vec<u8>,
+    pub object: Option<ObjectId>,
+}
+```
+
+A free label's text and the object its saved arrow points at, or `None` for
+a label with no arrow.
+
+### read_label_arrows
+
+```rust
+pub fn read_label_arrows(bytes: &[u8], heap: SourceHeap, select: impl Trait) -> Result<Vec<LabelArrow>>
+```
+
+Reads structurally free labels and resolves the saved arrow of each label
+whose text `select` accepts.
+
+Labels `select` rejects, and labels that are part of a control or terminal,
+are inert: they are never validated and never returned. For a selected
+label, duplicate definitions, missing references, cross-diagram links and
+excessive nesting or object counts are errors, so a broken arrow never
+degrades into an unscoped label. A diagram label with no arrow is returned
+with no object; a front-panel label without an arrow is dropped. A
+diagram arrow to a front-panel terminal resolves to that terminal's
+front-panel control, in the [`SourceHeap::FrontPanel`] namespace.
+
+### validate_front_panel_targets
+
+```rust
+pub fn validate_front_panel_targets(bytes: &[u8], uids: &BTreeSet<i32>) -> Result<()>
+```
+
+Checks that each UID names exactly one front-panel control in an `FPHb` heap.
+
+Diagram arrows reach front-panel controls through terminal references, so
+the referenced controls must be confirmed in the other heap.
+
+
+## src\heap\graph.rs
+
+### MAX_OBJECTS
+
+```rust
+pub const MAX_OBJECTS: usize
+```
+
+
+### MAX_ENDPOINTS
+
+```rust
+pub const MAX_ENDPOINTS: usize
+```
+
+
+### MAX_DEPTH
+
+```rust
+pub const MAX_DEPTH: usize
+```
+
+
+### DiagramGraph
+
+```rust
+#[derive(Debug)]
+pub struct DiagramGraph {
+    pub objects: BTreeMap<i32, GraphObject>,
+    pub signals: BTreeMap<i32, Signal>,
+    pub issues: Vec<GraphIssue>,
+}
+```
+
+Saved object definitions and wire nets, with unresolved topology kept visible.
+
+### GraphObject
+
+```rust
+#[derive(Debug)]
+pub struct GraphObject {
+    pub class: i32,
+    pub parent: Option<i32>,
+    pub flags: Option<u32>,
+    pub dco: Option<i32>,
+    pub primitive_id: Option<i32>,
+    pub call_slot: Option<i32>,
+    pub primitive_slot: Option<i32>,
+    pub constant_value: Option<Vec<u8>>,
+    pub constant_display: Option<i32>,
+    pub ambiguous_constant_display: bool,
+}
+```
+
+One heap object; numeric identities and flags have no inferred semantics.
+
+### Signal
+
+```rust
+#[derive(Debug)]
+pub struct Signal {
+    pub diagram: i32,
+    pub terminals: Vec<i32>,
+    pub state: Option<i32>,
+}
+```
+
+A saved signal is a net with any number of endpoints, not a pairwise edge.
+
+### GraphIssue
+
+```rust
+#[derive(Debug, Eq, PartialEq)]
+pub enum GraphIssue {
+    TooFewEndpoints { signal: i32 },
+    UnresolvedTerminal { signal: i32, terminal: i32 },
+    NonTerminalEndpoint { signal: i32, object: i32 },
+    CrossDiagramEndpoint { signal: i32, terminal: i32 },
+    DuplicateEndpoint { signal: i32, terminal: i32 },
+    SharedTerminal { terminal: i32, first: i32, second: i32 },
+}
+```
+
+Evidence that prevents interpreting a saved net as fully resolved topology.
+
+### impl DiagramGraph
+
+```rust
+impl DiagramGraph {
+    pub fn parse(bytes: &[u8]) -> Result<Self>;
+    pub fn containing_diagram(&self, uid: i32) -> Option<i32>;
+}
+```
+
+
+
+## src\heap.rs
 
 ### ARRAY_ELEMENT
 
@@ -573,86 +995,108 @@ Reads a heap TypeID field: a signed big-endian integer of 1 to 4 bytes that
 must be positive.
 
 
-## src/error.rs
+## src\lib.rs
 
-### Error
-
-```rust
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum Error {
-    Malformed(Cow<'static, str>),
-    Unsupported(Cow<'static, str>),
-    Limit(Cow<'static, str>),
-}
-```
-
-A format parsing error classified by whether input is malformed, unsupported, or over limit.
-
-### impl Error
+### blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
 
 ```rust
-impl Error {
-    pub fn malformed(message: impl Trait) -> Self;
-    pub fn unsupported(message: impl Trait) -> Self;
-    pub fn limit(message: impl Trait) -> Self;
-}
+pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description};
 ```
 
 
-### Result
+### bytes::{Reader, Writer}
 
 ```rust
-pub type Result<T> = std::result::Result<T, Error>
-```
-
-The result type used by the shared format crate.
-
-### impl fmt::Display for Error
-
-```rust
-impl fmt::Display for Error {
-}
+pub use bytes::{Reader, Writer};
 ```
 
 
-### impl std::error::Error for Error
+### default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
 
 ```rust
-impl std::error::Error for Error {
-}
+pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings};
 ```
 
 
-### impl From<Error> for std::io::Error
+### error::{Error, Result}
 
 ```rust
-impl From<Error> for std::io::Error {
-}
+pub use error::{Error, Result};
+```
+
+
+### heap::arrows::{LabelArrow, read_label_arrows, validate_front_panel_targets}
+
+```rust
+pub use heap::arrows::{LabelArrow, read_label_arrows, validate_front_panel_targets};
+```
+
+
+### heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
+
+```rust
+pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal};
+```
+
+
+### heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
+
+```rust
+pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap};
+```
+
+
+### links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
+
+```rust
+pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection};
+```
+
+
+### path::{PathEncoding, PathKind, Pth}
+
+```rust
+pub use path::{PathEncoding, PathKind, Pth};
+```
+
+
+### rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
+
+```rust
+pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib};
+```
+
+
+### vctp::Vctp
+
+```rust
+pub use vctp::Vctp;
+```
+
+
+### version::Version
+
+```rust
+pub use version::Version;
+```
+
+
+### vi_tags::SOURCE_ONLY_TAG
+
+```rust
+pub use vi_tags::SOURCE_ONLY_TAG;
+```
+
+
+### xml::{XmlDocument, XmlKind}
+
+```rust
+pub use xml::{XmlDocument, XmlKind};
 ```
 
 
 
-## src/vi_tags.rs
-
-### SOURCE_ONLY_TAG
-
-```rust
-pub const SOURCE_ONLY_TAG: &[u8]
-```
-
-The VI tag that "separate compiled code from source file" is stored in.
-
-### impl OwnedRsrc
-
-```rust
-impl OwnedRsrc {
-    pub fn set_vi_tag(&mut self, name: &[u8], value: bool) -> Result<bool>;
-}
-```
-
-
-
-## src/links.rs
+## src\links.rs
 
 ### MAX_LINKS
 
@@ -762,7 +1206,115 @@ impl LinkSection {
 
 
 
-## src/rsrc.rs
+## src\password_hash.rs
+
+### DEFAULT_SALT_LIMIT
+
+```rust
+pub const DEFAULT_SALT_LIMIT: u32
+```
+
+Largest terminal count of each kind tried when recovering the salt.
+
+lvpm measured a real VI that needed counts of (70, 19, 7), so 64 is too low.
+The search tries small counts first, so ordinary VIs are found at once and
+only a hash that never verifies pays for the whole range.
+
+### PasswordSalt
+
+```rust
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PasswordSalt();
+```
+
+The salt that makes a file's stored `hash_1` verify, recovered before an edit
+and reused to recompute the hashes after it.
+
+### impl PasswordSalt
+
+```rust
+impl PasswordSalt {
+    pub fn as_bytes(&self) -> &[u8];
+}
+```
+
+
+### impl Fields
+
+```rust
+impl Fields {
+}
+```
+
+
+### impl OwnedRsrc
+
+```rust
+impl OwnedRsrc {
+    pub fn verify_password_hashes_within(&self, salt_limit: u32) -> Result<Option<PasswordSalt>>;
+    pub fn verify_password_hashes(&self) -> Result<Option<PasswordSalt>>;
+    pub fn refresh_password_hashes(&mut self, salt: &PasswordSalt) -> Result<()>;
+}
+```
+
+
+
+## src\path.rs
+
+### PathEncoding
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PathEncoding {
+    Pth0,
+    Pth1,
+    Pth2,
+}
+```
+
+The stored encoding used by a LabVIEW path record.
+
+### PathKind
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PathKind {
+    Absolute,
+    Relative,
+    NotAPath,
+    Unc,
+}
+```
+
+The path category encoded independently of the host operating system.
+
+### Pth
+
+```rust
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Pth {
+    pub encoding: PathEncoding,
+    pub kind: PathKind,
+    pub components: Vec<Vec<u8>>,
+    pub zero_length: bool,
+}
+```
+
+A parsed flattened LabVIEW path. Component bytes are retained without assuming UTF-8.
+
+### impl Pth
+
+```rust
+impl Pth {
+    pub fn parse(bytes: &[u8]) -> Result<Self>;
+    pub fn parse_prefix(bytes: &[u8]) -> Result<(Self, usize)>;
+    pub fn write(&self) -> Result<Vec<u8>>;
+}
+```
+
+
+
+## src\rsrc.rs
 
 ### Limits
 
@@ -998,152 +1550,7 @@ impl RsrcBuilder {
 
 
 
-## src/lib.rs
-
-### blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
-
-```rust
-pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description};
-```
-
-
-### bytes::{Reader, Writer}
-
-```rust
-pub use bytes::{Reader, Writer};
-```
-
-
-### default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
-
-```rust
-pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings};
-```
-
-
-### error::{Error, Result}
-
-```rust
-pub use error::{Error, Result};
-```
-
-
-### heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
-
-```rust
-pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal};
-```
-
-
-### heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
-
-```rust
-pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap};
-```
-
-
-### links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
-
-```rust
-pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection};
-```
-
-
-### path::{PathEncoding, PathKind, Pth}
-
-```rust
-pub use path::{PathEncoding, PathKind, Pth};
-```
-
-
-### rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
-
-```rust
-pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib};
-```
-
-
-### vctp::Vctp
-
-```rust
-pub use vctp::Vctp;
-```
-
-
-### version::Version
-
-```rust
-pub use version::Version;
-```
-
-
-### vi_tags::SOURCE_ONLY_TAG
-
-```rust
-pub use vi_tags::SOURCE_ONLY_TAG;
-```
-
-
-### xml::{XmlDocument, XmlKind}
-
-```rust
-pub use xml::{XmlDocument, XmlKind};
-```
-
-
-
-## src/xml.rs
-
-### XmlKind
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum XmlKind {
-    Project,
-    Library,
-    Class,
-}
-```
-
-The LabVIEW XML container kind represented by the document root element.
-
-### impl XmlKind
-
-```rust
-impl XmlKind {
-    pub fn from_extension(extension: &str) -> Option<Self>;
-    pub fn root_tag(self) -> &'static str;
-    pub fn description_property(self) -> &'static str;
-}
-```
-
-
-### XmlDocument
-
-```rust
-pub struct XmlDocument<'a> {
-}
-```
-
-A parsed LabVIEW XML container document backed by a borrowed UTF-8 buffer.
-
-### impl XmlDocument
-
-```rust
-impl<'a> XmlDocument {
-    pub fn parse(bytes: &'a [u8], expected_kind: XmlKind) -> Result<Self>;
-    pub fn kind(&self) -> XmlKind;
-    pub fn source_only(&self) -> Result<Option<bool>>;
-    pub fn version(&self) -> Result<Version>;
-    pub fn description(&self) -> Result<Option<String>>;
-    pub fn vi_member_urls(&self) -> Result<Vec<String>>;
-    pub fn has_mutation_history(&self) -> bool;
-}
-```
-
-
-
-## src/vctp.rs
+## src\vctp.rs
 
 ### MAX_VCTP_ENTRIES
 
@@ -1199,425 +1606,7 @@ Values with the first word's high bit set consume a second word; truncated
 input returns `Error::Malformed` without substituting a value.
 
 
-## src/password_hash.rs
-
-### DEFAULT_SALT_LIMIT
-
-```rust
-pub const DEFAULT_SALT_LIMIT: u32
-```
-
-Largest terminal count of each kind tried when recovering the salt.
-
-lvpm measured a real VI that needed counts of (70, 19, 7), so 64 is too low.
-The search tries small counts first, so ordinary VIs are found at once and
-only a hash that never verifies pays for the whole range.
-
-### PasswordSalt
-
-```rust
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct PasswordSalt();
-```
-
-The salt that makes a file's stored `hash_1` verify, recovered before an edit
-and reused to recompute the hashes after it.
-
-### impl PasswordSalt
-
-```rust
-impl PasswordSalt {
-    pub fn as_bytes(&self) -> &[u8];
-}
-```
-
-
-### impl Fields
-
-```rust
-impl Fields {
-}
-```
-
-
-### impl OwnedRsrc
-
-```rust
-impl OwnedRsrc {
-    pub fn verify_password_hashes_within(&self, salt_limit: u32) -> Result<Option<PasswordSalt>>;
-    pub fn verify_password_hashes(&self) -> Result<Option<PasswordSalt>>;
-    pub fn refresh_password_hashes(&mut self, salt: &PasswordSalt) -> Result<()>;
-}
-```
-
-
-
-## src/default_data.rs
-
-### DefaultStringValue
-
-```rust
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct DefaultStringValue {
-    pub object: Option<ObjectId>,
-    pub type_index: usize,
-    pub field_path: Vec<usize>,
-    pub labels: Vec<Vec<u8>>,
-    pub bytes: Vec<u8>,
-}
-```
-
-A raw string default and its location among the VI's front-panel controls.
-
-### DefaultStrings
-
-```rust
-#[derive(Debug, Default)]
-pub struct DefaultStrings {
-    pub values: Vec<DefaultStringValue>,
-    pub undecodable: Vec<(usize, Error)>,
-}
-```
-
-Decoded strings and errors for individual controls that could not be decoded.
-
-### read_default_strings
-
-```rust
-pub fn read_default_strings(types: &Vctp, dthp: Dthp, controls: &[ControlDefault], version: Version) -> Result<DefaultStrings>
-```
-
-Decodes the string defaults of front-panel controls.
-
-`dthp` is the `DTHP` block's `(count, index_shift)` slice of `VCTP`.
-A control TypeID outside the slice or top-level type list is an error.
-Unsupported, malformed, or trailing control values are reported in
-`undecodable` without preventing other controls from being decoded.
-
-
-## src/path.rs
-
-### PathEncoding
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PathEncoding {
-    Pth0,
-    Pth1,
-    Pth2,
-}
-```
-
-The stored encoding used by a LabVIEW path record.
-
-### PathKind
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PathKind {
-    Absolute,
-    Relative,
-    NotAPath,
-    Unc,
-}
-```
-
-The path category encoded independently of the host operating system.
-
-### Pth
-
-```rust
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Pth {
-    pub encoding: PathEncoding,
-    pub kind: PathKind,
-    pub components: Vec<Vec<u8>>,
-    pub zero_length: bool,
-}
-```
-
-A parsed flattened LabVIEW path. Component bytes are retained without assuming UTF-8.
-
-### impl Pth
-
-```rust
-impl Pth {
-    pub fn parse(bytes: &[u8]) -> Result<Self>;
-    pub fn parse_prefix(bytes: &[u8]) -> Result<(Self, usize)>;
-    pub fn write(&self) -> Result<Vec<u8>>;
-}
-```
-
-
-
-## src/bytes.rs
-
-### Reader
-
-```rust
-pub struct Reader<'a> {
-}
-```
-
-A checked cursor for big-endian LabVIEW records.
-
-### impl Reader
-
-```rust
-impl<'a> Reader {
-    pub fn new(bytes: &'a [u8]) -> Self;
-    pub fn position(&self) -> usize;
-    pub fn remaining(&self) -> usize;
-    pub fn take(&mut self, length: usize) -> Result<&'a [u8]>;
-    pub fn u8(&mut self) -> Result<u8>;
-    pub fn u16(&mut self) -> Result<u16>;
-    pub fn u32(&mut self) -> Result<u32>;
-    pub fn count(&mut self, maximum: usize) -> Result<usize>;
-    pub fn pascal_u8(&mut self) -> Result<&'a [u8]>;
-    pub fn pascal_u16(&mut self) -> Result<&'a [u8]>;
-    pub fn align(&mut self, alignment: usize) -> Result<()>;
-}
-```
-
-
-### Writer
-
-```rust
-#[derive(Default)]
-pub struct Writer {
-}
-```
-
-A small big-endian record writer with LabVIEW alignment and Pascal strings.
-
-### impl Writer
-
-```rust
-impl Writer {
-    pub fn new() -> Self;
-    pub fn position(&self) -> usize;
-    pub fn bytes(&mut self, bytes: &[u8]);
-    pub fn u8(&mut self, value: u8);
-    pub fn u16(&mut self, value: u16);
-    pub fn u32(&mut self, value: u32);
-    pub fn pascal_u8(&mut self, value: &[u8]) -> Result<()>;
-    pub fn pascal_u16(&mut self, value: &[u8]) -> Result<()>;
-    pub fn align(&mut self, alignment: usize) -> Result<()>;
-    pub fn finish(self) -> Vec<u8>;
-}
-```
-
-
-
-## src/heap/graph.rs
-
-### MAX_OBJECTS
-
-```rust
-pub const MAX_OBJECTS: usize
-```
-
-
-### MAX_ENDPOINTS
-
-```rust
-pub const MAX_ENDPOINTS: usize
-```
-
-
-### MAX_DEPTH
-
-```rust
-pub const MAX_DEPTH: usize
-```
-
-
-### DiagramGraph
-
-```rust
-#[derive(Debug)]
-pub struct DiagramGraph {
-    pub objects: BTreeMap<i32, GraphObject>,
-    pub signals: BTreeMap<i32, Signal>,
-    pub issues: Vec<GraphIssue>,
-}
-```
-
-Saved object definitions and wire nets, with unresolved topology kept visible.
-
-### GraphObject
-
-```rust
-#[derive(Debug)]
-pub struct GraphObject {
-    pub class: i32,
-    pub parent: Option<i32>,
-    pub flags: Option<u32>,
-    pub dco: Option<i32>,
-    pub primitive_id: Option<i32>,
-    pub call_slot: Option<i32>,
-    pub primitive_slot: Option<i32>,
-    pub constant_value: Option<Vec<u8>>,
-    pub constant_display: Option<i32>,
-    pub ambiguous_constant_display: bool,
-}
-```
-
-One heap object; numeric identities and flags have no inferred semantics.
-
-### Signal
-
-```rust
-#[derive(Debug)]
-pub struct Signal {
-    pub diagram: i32,
-    pub terminals: Vec<i32>,
-    pub state: Option<i32>,
-}
-```
-
-A saved signal is a net with any number of endpoints, not a pairwise edge.
-
-### GraphIssue
-
-```rust
-#[derive(Debug, Eq, PartialEq)]
-pub enum GraphIssue {
-    TooFewEndpoints { signal: i32 },
-    UnresolvedTerminal { signal: i32, terminal: i32 },
-    NonTerminalEndpoint { signal: i32, object: i32 },
-    CrossDiagramEndpoint { signal: i32, terminal: i32 },
-    DuplicateEndpoint { signal: i32, terminal: i32 },
-    SharedTerminal { terminal: i32, first: i32, second: i32 },
-}
-```
-
-Evidence that prevents interpreting a saved net as fully resolved topology.
-
-### impl DiagramGraph
-
-```rust
-impl DiagramGraph {
-    pub fn parse(bytes: &[u8]) -> Result<Self>;
-    pub fn containing_diagram(&self, uid: i32) -> Option<i32>;
-}
-```
-
-
-
-## src/blocks.rs
-
-### GLOBAL_VI_TYPE
-
-```rust
-pub const GLOBAL_VI_TYPE: u16
-```
-
-`viType` value identifying a global VI (no connector pane).
-
-### POLYMORPHIC_VI_TYPE
-
-```rust
-pub const POLYMORPHIC_VI_TYPE: u16
-```
-
-`viType` value identifying a polymorphic VI (no connector pane).
-
-### Lvsr
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Lvsr {
-}
-```
-
-Decoded header fields of an `LVSR` save record.
-
-### impl Lvsr
-
-```rust
-impl Lvsr {
-    pub fn parse(payload: &[u8]) -> Result<Self>;
-    pub fn patch_vi_flags2(payload: &mut [u8], update: impl Trait) -> Result<()>;
-    pub fn patch_instrument_state(payload: &mut [u8], update: impl Trait) -> Result<()>;
-    pub fn version_word(&self) -> u32;
-    pub fn version(&self) -> Result<Version>;
-    pub fn exec_flags(&self) -> u32;
-    pub fn vi_flags2(&self) -> u32;
-    pub fn instrument_state(&self) -> u32;
-    pub fn vi_type(&self) -> u16;
-    pub fn separate_compiled_code(&self) -> bool;
-    pub fn debugging_enabled(&self) -> bool;
-    pub fn has_breakpoints(&self) -> bool;
-    pub fn auto_error_handling(&self) -> bool;
-    pub fn is_global(&self) -> bool;
-    pub fn is_polymorphic(&self) -> bool;
-}
-```
-
-
-### Bdpw
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Bdpw {
-}
-```
-
-Decoded `BDPW` block-diagram password metadata without exposing raw hashes.
-
-### impl Bdpw
-
-```rust
-impl Bdpw {
-    pub fn parse(payload: &[u8]) -> Result<Self>;
-    pub fn has_password(&self) -> bool;
-    pub fn chunk_count(&self) -> usize;
-}
-```
-
-
-### parse_strg_description
-
-```rust
-pub fn parse_strg_description(payload: &[u8], version: Version) -> Result<Option<&[u8]>>
-```
-
-Decodes the first string from a `STRG` section 0 payload (the VI description).
-
-Returns `Ok(None)` when the pre-4.0 string list has zero entries.
-
-### parse_conp_type_id
-
-```rust
-pub fn parse_conp_type_id(payload: &[u8]) -> Result<usize>
-```
-
-Decodes the 1-based type index stored in a 2-byte `CONP` payload.
-
-### Dthp
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Dthp {
-    pub count: usize,
-    pub index_shift: usize,
-}
-```
-
-`DTHP`'s `(count, index_shift)` slice of the `VCTP` type pool.
-
-### impl Dthp
-
-```rust
-impl Dthp {
-    pub fn parse(payload: &[u8]) -> Result<Self>;
-}
-```
-
-
-
-## src/version.rs
+## src\version.rs
 
 ### Version
 
@@ -1639,6 +1628,77 @@ The five components encoded in a LabVIEW version word.
 ```rust
 impl Version {
     pub fn from_word(word: u32) -> Result<Self>;
+}
+```
+
+
+
+## src\vi_tags.rs
+
+### SOURCE_ONLY_TAG
+
+```rust
+pub const SOURCE_ONLY_TAG: &[u8]
+```
+
+The VI tag that "separate compiled code from source file" is stored in.
+
+### impl OwnedRsrc
+
+```rust
+impl OwnedRsrc {
+    pub fn set_vi_tag(&mut self, name: &[u8], value: bool) -> Result<bool>;
+}
+```
+
+
+
+## src\xml.rs
+
+### XmlKind
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum XmlKind {
+    Project,
+    Library,
+    Class,
+}
+```
+
+The LabVIEW XML container kind represented by the document root element.
+
+### impl XmlKind
+
+```rust
+impl XmlKind {
+    pub fn from_extension(extension: &str) -> Option<Self>;
+    pub fn root_tag(self) -> &'static str;
+    pub fn description_property(self) -> &'static str;
+}
+```
+
+
+### XmlDocument
+
+```rust
+pub struct XmlDocument<'a> {
+}
+```
+
+A parsed LabVIEW XML container document backed by a borrowed UTF-8 buffer.
+
+### impl XmlDocument
+
+```rust
+impl<'a> XmlDocument {
+    pub fn parse(bytes: &'a [u8], expected_kind: XmlKind) -> Result<Self>;
+    pub fn kind(&self) -> XmlKind;
+    pub fn source_only(&self) -> Result<Option<bool>>;
+    pub fn version(&self) -> Result<Version>;
+    pub fn description(&self) -> Result<Option<String>>;
+    pub fn vi_member_urls(&self) -> Result<Vec<String>>;
+    pub fn has_mutation_history(&self) -> bool;
 }
 ```
 

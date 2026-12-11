@@ -7,15 +7,15 @@
 **License:** MIT
 **Repository:** https://github.com/felipefoz/wire-lint
 **Dependencies:**
-- clap (4.6.7) [features: derive]
 - flate2 (1)
+- sha2 (0.11)
 - serde (1) [features: derive]
 - serde_json (1)
-- serde_yaml_ng (0.10)
-- sha2 (0.11)
+- clap (4.6.7) [features: derive]
 - lv-file-format
+- serde_yaml_ng (0.10)
 
-Generated: 2026-12-17 10:13:33 UTC  
+Generated: 2026-12-18 07:45:01 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Core Documentation
@@ -26,65 +26,22 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents
 
-### src/rules/quality.rs
+### src\analysis.rs
 
-- pub static BUILT_INS
-- pub const DEFAULT_MINIMUM_VERSION
-- impl Rule for SeparateCompiledCode
-- impl Rule for SavedVersion
-- impl Rule for FileDescription
-- impl Rule for DebuggingStatus
-- impl Rule for NoBreakpoints
-- impl Rule for AutoErrorHandling
-- impl Rule for PasswordSet
-- impl Rule for OrphanedVi
-- impl Rule for ClassMutationHistory
-- impl Rule for TerminalStyle
-- pub static CONNECTOR_PANE_PATTERNS
-- impl Rule for ConnectorPanePattern
+- pub struct Finding
+- pub struct AnalysisError
+- pub struct Skipped
+- pub struct Report
+- impl Report
+- pub fn analyze
 
-### src/rules/sast/hardcoded_secret.rs
-
-- impl Rule for HardcodedSecretDefault
-- impl SecretKind
-
-### src/rules/sast/system_exec.rs
-
-- impl Rule for SystemExecCommandInput
-
-### src/rules/sast/http.rs
-
-- impl Rule for HttpRule
-
-### src/rules/quality/path_usage.rs
-
-- impl Rule for PathUsageRule
-
-### src/rules/sast.rs
-
-- pub static BUILT_INS
-
-### src/rules.rs
-
-- pub mod quality
-- pub mod sast
-- pub enum Severity
-- impl fmt::Display for Severity
-- pub trait Rule
-
-### src/reports.rs
-
-- pub enum Format
-- pub struct ScanTimes
-- pub fn render
-
-### src/cli.rs
+### src\cli.rs
 
 - pub struct Cli
 - impl From for Format
 - pub fn run
 
-### src/config.rs
+### src\config.rs
 
 - pub enum FailOn
 - impl FailOn
@@ -101,31 +58,20 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl EffectiveRule
 - impl Config
 
-### src/scan.rs
+### src\dataflow.rs
 
-- pub fn discover_files
-- impl tests::TestDirectory
-- impl Drop for tests::TestDirectory
+- impl Trace
 
-### src/analysis.rs
-
-- pub struct Finding
-- pub struct AnalysisError
-- pub struct Skipped
-- pub struct Report
-- impl Report
-- pub fn analyze
-
-### src/formats/heap.rs
+### src\formats\heap.rs
 
 - pub use lv_file_format::DiagramStringConstant
 
-### src/formats/suppression.rs
+### src\formats\suppression.rs
 
 - pub use lv_file_format::{ObjectId, SourceHeap}
 - pub struct Directive
 
-### src/formats.rs
+### src\formats.rs
 
 - pub use heap::DiagramStringConstant
 - pub use lv_file_format::DefaultStringValue
@@ -145,9 +91,63 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_facts_with_options
 - pub fn directive_rule
 
-### src/dataflow.rs
+### src\reports.rs
 
-- impl Trace
+- pub enum Format
+- pub struct ScanTimes
+- pub fn render
+
+### src\rules\quality\path_usage.rs
+
+- impl Rule for PathUsageRule
+
+### src\rules\quality.rs
+
+- pub static BUILT_INS
+- pub const DEFAULT_MINIMUM_VERSION
+- impl Rule for SeparateCompiledCode
+- impl Rule for SavedVersion
+- impl Rule for FileDescription
+- impl Rule for DebuggingStatus
+- impl Rule for NoBreakpoints
+- impl Rule for AutoErrorHandling
+- impl Rule for PasswordSet
+- impl Rule for OrphanedVi
+- impl Rule for ClassMutationHistory
+- impl Rule for TerminalStyle
+- pub static CONNECTOR_PANE_PATTERNS
+- impl Rule for ConnectorPanePattern
+
+### src\rules\sast\hardcoded_secret.rs
+
+- impl Rule for HardcodedSecretDefault
+- impl SecretKind
+
+### src\rules\sast\http.rs
+
+- impl Rule for HttpRule
+
+### src\rules\sast\system_exec.rs
+
+- impl Rule for SystemExecCommandInput
+
+### src\rules\sast.rs
+
+- pub static BUILT_INS
+
+### src\rules.rs
+
+- pub mod quality
+- pub mod sast
+- pub enum Severity
+- impl fmt::Display for Severity
+- pub trait Rule
+
+### src\scan.rs
+
+- pub fn discover_files
+- impl tests::TestDirectory
+- impl Drop for tests::TestDirectory
 
 ---
 

@@ -702,9 +702,8 @@ confirmed when picked up.
   `rsrc.lvsr()?.version()` (`4b9f55f`). A VI with no `LIbd` returns no links
   without reading `LVSR`; the other fact readers still reject a malformed
   `LVSR`.
-- [ ] *(review)* Decide whether rules keep WireLint's two-field `Version`
-  (`src/formats.rs`) or use the crate's five-component one, and record the
-  answer here.
+- [x] Comment-arrow resolution moved into the crate (`lv_file_format::read_label_arrows`, `validate_front_panel_targets` in `heap/arrows.rs`). The crate resolves free-label arrows to `ObjectId`s for labels a caller-supplied predicate selects; `src/formats/suppression.rs` keeps only the `#wirelint-ignore` policy. Lint and security output on `tests/fixtures` is unchanged apart from timing, with 0 analysis errors. The arrow tags (attachment class 375, tags 618 and 619, pane class 284) are the project's own reading, not independently verified.
+- [x] *(review)* Decided 2026-12-11: WireLint rules keep the two-field `Version` (`src/formats.rs`, major and minor) even though the crate's `Version` has five components. Rule thresholds and the `saved-version` configuration are major.minor values, so bugfix, stage and build add no meaning there. WireLint converts at the boundary, as it already does when reading `LVSR` and XML `LVVersion`. **Consequence:** two files that differ only in bugfix, stage or build compare equal for rules. Revisit only if a rule needs a finer boundary.
 
 **lvpm validation (original next step 1)**
 
