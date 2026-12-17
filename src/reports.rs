@@ -174,7 +174,14 @@ fn fingerprint(rule: &str, path: &str) -> String {
     hash.update(rule.as_bytes());
     hash.update([0]);
     hash.update(path.as_bytes());
-    format!("{:x}", hash.finalize())
+    let digest = hash.finalize();
+    let mut fingerprint = String::with_capacity(digest.len() * 2);
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for byte in digest.iter().copied() {
+        fingerprint.push(char::from(HEX[usize::from(byte >> 4)]));
+        fingerprint.push(char::from(HEX[usize::from(byte & 0x0f)]));
+    }
+    fingerprint
 }
 
 fn gitlab_severity(severity: Severity) -> &'static str {
@@ -374,6 +381,10 @@ mod tests {
         assert_ne!(
             original,
             value(&report, Format::Gitlab, BUILT_INS)[0]["fingerprint"]
+        );
+        assert_eq!(
+            fingerprint("ab", "c"),
+            "6c032e631d39a14d85aff7e319546af701e26c97b57ca95fbfe9c6ba855f67bf"
         );
         assert_ne!(fingerprint("ab", "c"), fingerprint("a", "bc"));
     }

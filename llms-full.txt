@@ -7,20 +7,38 @@
 **License:** MIT
 **Repository:** https://github.com/felipefoz/wire-lint
 **Dependencies:**
-- serde_yaml_ng (0.10)
-- serde (1) [features: derive]
-- sha2 (0.10)
 - flate2 (1)
+- serde_yaml_ng (0.10)
+- sha2 (0.11)
 - serde_json (1)
-- lv-file-format
 - clap (4.6.7) [features: derive]
+- lv-file-format
+- serde (1) [features: derive]
 
-Generated: 2026-12-09 08:47:44 UTC  
+Generated: 2026-12-17 09:27:15 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents
 
-### src\analysis.rs
+### src/reports.rs
+
+- pub enum Format
+- pub struct ScanTimes
+- pub fn render
+
+### src/scan.rs
+
+- pub fn discover_files
+- impl tests::TestDirectory
+- impl Drop for tests::TestDirectory
+
+### src/cli.rs
+
+- pub struct Cli
+- impl From for Format
+- pub fn run
+
+### src/analysis.rs
 
 - pub struct Finding
 - pub struct AnalysisError
@@ -29,43 +47,66 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl Report
 - pub fn analyze
 
-### src\cli.rs
+### src/rules/quality/path_usage.rs
 
-- pub struct Cli
-- impl From for Format
-- pub fn run
+- impl Rule for PathUsageRule
 
-### src\config.rs
+### src/rules/quality.rs
 
-- pub enum FailOn
-- impl FailOn
-- pub enum DebuggingState
-- pub enum TerminalDisplayStyle
-- pub enum PathTarget
-- pub const DEFAULT_PATH_TARGETS
-- pub struct RuleConfig
-- pub fn saved_version_bounds
-- pub enum RuleCategory
-- pub struct Config
-- impl Default for Config
-- impl Config
-- impl EffectiveRule
-- impl Config
+- pub static BUILT_INS
+- pub const DEFAULT_MINIMUM_VERSION
+- impl Rule for SeparateCompiledCode
+- impl Rule for SavedVersion
+- impl Rule for FileDescription
+- impl Rule for DebuggingStatus
+- impl Rule for NoBreakpoints
+- impl Rule for AutoErrorHandling
+- impl Rule for PasswordSet
+- impl Rule for OrphanedVi
+- impl Rule for ClassMutationHistory
+- impl Rule for TerminalStyle
+- pub static CONNECTOR_PANE_PATTERNS
+- impl Rule for ConnectorPanePattern
 
-### src\dataflow.rs
+### src/rules/sast.rs
 
-- impl Trace
+- pub static BUILT_INS
 
-### src\formats\heap.rs
+### src/rules/sast/hardcoded_secret.rs
+
+- impl Rule for HardcodedSecretDefault
+- impl SecretKind
+
+### src/rules/sast/http.rs
+
+- impl Rule for HttpRule
+
+### src/rules/sast/system_exec.rs
+
+- impl Rule for SystemExecCommandInput
+
+### src/rules.rs
+
+- pub mod quality
+- pub mod sast
+- pub enum Severity
+- impl fmt::Display for Severity
+- pub trait Rule
+
+### src/formats/heap.rs
 
 - pub use lv_file_format::DiagramStringConstant
 
-### src\formats\suppression.rs
+### src/formats/suppression.rs
 
 - pub use lv_file_format::{ObjectId, SourceHeap}
 - pub struct Directive
 
-### src\formats.rs
+### src/dataflow.rs
+
+- impl Trace
+
+### src/formats.rs
 
 - pub use heap::DiagramStringConstant
 - pub use lv_file_format::DefaultStringValue
@@ -85,63 +126,22 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_facts_with_options
 - pub fn directive_rule
 
-### src\reports.rs
+### src/config.rs
 
-- pub enum Format
-- pub struct ScanTimes
-- pub fn render
-
-### src\rules\quality\path_usage.rs
-
-- impl Rule for PathUsageRule
-
-### src\rules\quality.rs
-
-- pub static BUILT_INS
-- pub const DEFAULT_MINIMUM_VERSION
-- impl Rule for SeparateCompiledCode
-- impl Rule for SavedVersion
-- impl Rule for FileDescription
-- impl Rule for DebuggingStatus
-- impl Rule for NoBreakpoints
-- impl Rule for AutoErrorHandling
-- impl Rule for PasswordSet
-- impl Rule for OrphanedVi
-- impl Rule for ClassMutationHistory
-- impl Rule for TerminalStyle
-- pub static CONNECTOR_PANE_PATTERNS
-- impl Rule for ConnectorPanePattern
-
-### src\rules\sast\hardcoded_secret.rs
-
-- impl Rule for HardcodedSecretDefault
-- impl SecretKind
-
-### src\rules\sast\http.rs
-
-- impl Rule for HttpRule
-
-### src\rules\sast\system_exec.rs
-
-- impl Rule for SystemExecCommandInput
-
-### src\rules\sast.rs
-
-- pub static BUILT_INS
-
-### src\rules.rs
-
-- pub mod quality
-- pub mod sast
-- pub enum Severity
-- impl fmt::Display for Severity
-- pub trait Rule
-
-### src\scan.rs
-
-- pub fn discover_files
-- impl tests::TestDirectory
-- impl Drop for tests::TestDirectory
+- pub enum FailOn
+- impl FailOn
+- pub enum DebuggingState
+- pub enum TerminalDisplayStyle
+- pub enum PathTarget
+- pub const DEFAULT_PATH_TARGETS
+- pub struct RuleConfig
+- pub fn saved_version_bounds
+- pub enum RuleCategory
+- pub struct Config
+- impl Default for Config
+- impl Config
+- impl EffectiveRule
+- impl Config
 
 ---
 
@@ -240,7 +240,114 @@ never passing checks, and always produce exit status `2`.
 
 ---
 
-## src\analysis.rs
+## src/reports.rs
+
+### Format
+
+```rust
+#[derive(Clone, Copy, Debug, ValueEnum)]
+pub enum Format {
+    Gitlab,
+    GitlabSast,
+    Sarif,
+}
+```
+
+Supported machine reports; destinations are selected separately by the CLI.
+
+### ScanTimes
+
+```rust
+#[derive(Clone, Copy, Debug)]
+pub struct ScanTimes {
+    pub started_at: SystemTime,
+    pub finished_at: SystemTime,
+}
+```
+
+Wall-clock bounds for one completed analysis pass.
+
+### render
+
+```rust
+pub fn render(report: &Report, format: Format, rules: &[&dyn Trait], times: ScanTimes) -> io::Result<Vec<u8>>
+```
+
+Serializes a complete report as UTF-8 JSON without a BOM.
+
+Paths remain relative to the scan root. Rejects non-UTF-8 paths rather than
+emitting ambiguous lossy names. Analysis errors are SARIF invocation failures
+and GitLab SAST scan messages, not rule findings; GitLab Code Quality
+consumers must also check the process exit status.
+`rules` is the registry that produced `report`; SARIF lists its full rule
+metadata, including any CWE tags, independent of which rules produced findings.
+
+
+## src/scan.rs
+
+### discover_files
+
+```rust
+pub fn discover_files(root: &Path, exclude_folders: &[String]) -> io::Result<Vec<PathBuf>>
+```
+
+Finds supported LabVIEW file candidates under `root`.
+
+Traversal is recursive, skips symbolic links and excluded child directories,
+and returns paths relative to `root` in sorted order. Exclusions match literal
+folder names case-sensitively at every depth; the root itself is never excluded.
+
+#### Errors
+
+Returns an error if `root` is not a directory or any filesystem operation
+fails during traversal.
+
+### impl TestDirectory
+
+```rust
+impl TestDirectory {
+}
+```
+
+
+### impl Drop for TestDirectory
+
+```rust
+impl Drop for TestDirectory {
+}
+```
+
+
+
+## src/cli.rs
+
+### Cli
+
+```rust
+#[derive(Debug, Parser)]
+pub struct Cli {
+}
+```
+
+
+### impl From<ScanFormat> for Format
+
+```rust
+impl From<ScanFormat> for Format {
+}
+```
+
+
+### run
+
+```rust
+pub fn run(cli: Cli, output: &mut impl Trait, errors: &mut impl Trait) -> io::Result<u8>
+```
+
+Executes the command and returns the process status, propagating I/O errors.
+
+
+## src/analysis.rs
 
 ### Finding
 
@@ -317,205 +424,240 @@ discovered files are not read and the analyzed count is zero. `rules` is
 the active registry for the selected command.
 
 
-## src\cli.rs
+## src/rules/quality/path_usage.rs
 
-### Cli
+### impl Rule for PathUsageRule
 
 ```rust
-#[derive(Debug, Parser)]
-pub struct Cli {
+impl Rule for PathUsageRule {
 }
 ```
 
 
-### impl From<ScanFormat> for Format
+
+## src/rules/quality.rs
+
+### BUILT_INS
 
 ```rust
-impl From<ScanFormat> for Format {
+pub static BUILT_INS: &[&dyn Trait]
+```
+
+All built-in quality and hygiene rules, run by `wirelint lint`.
+
+### DEFAULT_MINIMUM_VERSION
+
+```rust
+pub const DEFAULT_MINIMUM_VERSION: Version
+```
+
+Default minimum release for saved LabVIEW files.
+
+### impl Rule for SeparateCompiledCode
+
+```rust
+impl Rule for SeparateCompiledCode {
 }
 ```
 
 
-### run
+### impl Rule for SavedVersion
 
 ```rust
-pub fn run(cli: Cli, output: &mut impl Trait, errors: &mut impl Trait) -> io::Result<u8>
+impl Rule for SavedVersion {
+}
 ```
 
-Executes the command and returns the process status, propagating I/O errors.
 
-
-## src\config.rs
-
-### FailOn
+### impl Rule for FileDescription
 
 ```rust
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, ValueEnum)]
-pub enum FailOn {
-    Error,
+impl Rule for FileDescription {
+}
+```
+
+
+### impl Rule for DebuggingStatus
+
+```rust
+impl Rule for DebuggingStatus {
+}
+```
+
+
+### impl Rule for NoBreakpoints
+
+```rust
+impl Rule for NoBreakpoints {
+}
+```
+
+
+### impl Rule for AutoErrorHandling
+
+```rust
+impl Rule for AutoErrorHandling {
+}
+```
+
+
+### impl Rule for PasswordSet
+
+```rust
+impl Rule for PasswordSet {
+}
+```
+
+
+### impl Rule for OrphanedVi
+
+```rust
+impl Rule for OrphanedVi {
+}
+```
+
+
+### impl Rule for ClassMutationHistory
+
+```rust
+impl Rule for ClassMutationHistory {
+}
+```
+
+
+### impl Rule for TerminalStyle
+
+```rust
+impl Rule for TerminalStyle {
+}
+```
+
+
+### CONNECTOR_PANE_PATTERNS
+
+```rust
+pub static CONNECTOR_PANE_PATTERNS: [(&str, u8); N]
+```
+
+Name and terminal count of each of LabVIEW's 36 fixed connector pane
+patterns, indexed by the pattern's catalog offset (its raw `pattern`
+field, from the VI's own Function TypeDesc, right-shifted by 3).
+
+### impl Rule for ConnectorPanePattern
+
+```rust
+impl Rule for ConnectorPanePattern {
+}
+```
+
+
+
+## src/rules/sast.rs
+
+### BUILT_INS
+
+```rust
+pub static BUILT_INS: &[&dyn Trait]
+```
+
+All built-in security rules, run by `wirelint security`.
+
+
+## src/rules/sast/hardcoded_secret.rs
+
+### impl Rule for HardcodedSecretDefault
+
+```rust
+impl Rule for HardcodedSecretDefault {
+}
+```
+
+
+### impl SecretKind
+
+```rust
+impl SecretKind {
+}
+```
+
+
+
+## src/rules/sast/http.rs
+
+### impl Rule for HttpRule
+
+```rust
+impl Rule for HttpRule {
+}
+```
+
+
+
+## src/rules/sast/system_exec.rs
+
+### impl Rule for SystemExecCommandInput
+
+```rust
+impl Rule for SystemExecCommandInput {
+}
+```
+
+
+
+## src/main.rs
+
+
+## src/rules.rs
+
+### Severity
+
+```rust
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, Eq, Ord, PartialEq, PartialOrd)]
+pub enum Severity {
+    Info,
     Warning,
-    None,
+    Error,
 }
 ```
 
-Findings at or above this level cause exit status 1; analysis errors always fail.
+Ordered finding severity, independent of the configured failure threshold.
 
-### impl FailOn
-
-```rust
-impl FailOn {
-    pub fn exceeded_by(self, severity: Severity) -> bool;
-}
-```
-
-
-### DebuggingState
+### impl fmt::Display for Severity
 
 ```rust
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
-pub enum DebuggingState {
-    Enabled,
-    Disabled,
-}
-```
-
-Debugging state that produces a finding, independent of rule enablement.
-
-### TerminalDisplayStyle
-
-```rust
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
-pub enum TerminalDisplayStyle {
-    DataType,
-    Icon,
-}
-```
-
-Preferred front-panel terminal display style, independent of rule enablement.
-
-### PathTarget
-
-```rust
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, Eq, PartialEq)]
-pub enum PathTarget {
-    Windows,
-    Linux,
-}
-```
-
-Filesystem syntax checked by the path-usage rule.
-
-### DEFAULT_PATH_TARGETS
-
-```rust
-pub const DEFAULT_PATH_TARGETS: [PathTarget; N]
-```
-
-Platforms checked when the path rule has no explicit targets.
-
-### RuleConfig
-
-```rust
-#[derive(Debug, Deserialize)]
-pub struct RuleConfig {
-    pub enabled: bool,
-    pub severity: Option<Severity>,
-    pub minimum_version: Option<Version>,
-    pub maximum_version: Option<Version>,
-    pub fail_when: Option<DebuggingState>,
-    pub preferred_style: Option<TerminalDisplayStyle>,
-    pub allowed_patterns: Option<Vec<String>>,
-    pub targets: Option<Vec<PathTarget>>,
-}
-```
-
-Common options and validated options for individual built-in rules.
-
-### saved_version_bounds
-
-```rust
-pub fn saved_version_bounds(options: Option<&RuleConfig>) -> (Option<Version>, Option<Version>)
-```
-
-Resolves saved-version bounds, including the maximum-only exception.
-
-### RuleCategory
-
-```rust
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum RuleCategory {
-    Lint,
-    Security,
-}
-```
-
-Selects which rule section supplies overrides for a command.
-
-### Config
-
-```rust
-#[derive(Debug, Deserialize)]
-pub struct Config {
-    pub fail_on: FailOn,
-    pub exclude_folders: Vec<String>,
-}
-```
-
-Versioned configuration with all built-ins enabled unless overridden.
-
-### impl Default for Config
-
-```rust
-impl Default for Config {
+impl fmt::Display for Severity {
 }
 ```
 
 
-### impl Config
+### Rule
 
 ```rust
-impl Config {
-    pub fn load_for(path: &Path, category: RuleCategory) -> io::Result<Self>;
-    pub fn check_file(path: &Path) -> io::Result<()>;
-    pub fn load_all(path: &Path) -> io::Result<Self>;
-    pub fn effective_yaml(&self) -> io::Result<String>;
+pub trait Rule: Sync {
+    fn id(&self) -> &'static str;
+    fn description(&self) -> &'static str;
+    fn default_severity(&self) -> Severity;
+    fn supports_call_suppression(&self) -> bool;
+    fn check(&self, facts: &FileFacts, options: Option<&RuleConfig>) -> Option<String>;
+    fn cwe(&self) -> &'static [&'static str];
 }
 ```
 
+Stateless analysis of facts extracted once by the format layer.
 
-### impl EffectiveRule
-
-```rust
-impl<'a> EffectiveRule {
-}
-```
+Rules do not read files, print output, or decide process exit status.
 
 
-### impl Config
-
-```rust
-impl Config {
-    pub fn rules(&self, category: RuleCategory) -> &BTreeMap<String, RuleConfig>;
-}
-```
+## src/formats/call_links.rs
 
 
-
-## src\dataflow.rs
-
-### impl Trace
-
-```rust
-impl<'a> Trace {
-}
-```
+## src/formats/xml.rs
 
 
+## src/formats/rsrc.rs
 
-## src\formats\call_links.rs
 
-
-## src\formats\heap.rs
+## src/formats/heap.rs
 
 ### lv_file_format::DiagramStringConstant
 
@@ -525,10 +667,7 @@ pub use lv_file_format::DiagramStringConstant;
 
 
 
-## src\formats\rsrc.rs
-
-
-## src\formats\suppression.rs
+## src/formats/suppression.rs
 
 ### lv_file_format::{ObjectId, SourceHeap}
 
@@ -550,10 +689,18 @@ pub struct Directive {
 Exact directive text with a resolved arrow target, or a file-wide scope.
 
 
-## src\formats\xml.rs
+## src/dataflow.rs
+
+### impl Trace
+
+```rust
+impl<'a> Trace {
+}
+```
 
 
-## src\formats.rs
+
+## src/formats.rs
 
 ### heap::DiagramStringConstant
 
@@ -746,304 +893,157 @@ Extracts the rule ID from an exact, case-sensitive two-token directive.
 The `#` must be the first byte. Only ASCII whitespace separates tokens.
 
 
-## src\main.rs
+## src/config.rs
 
-
-## src\reports.rs
-
-### Format
+### FailOn
 
 ```rust
-#[derive(Clone, Copy, Debug, ValueEnum)]
-pub enum Format {
-    Gitlab,
-    GitlabSast,
-    Sarif,
-}
-```
-
-Supported machine reports; destinations are selected separately by the CLI.
-
-### ScanTimes
-
-```rust
-#[derive(Clone, Copy, Debug)]
-pub struct ScanTimes {
-    pub started_at: SystemTime,
-    pub finished_at: SystemTime,
-}
-```
-
-Wall-clock bounds for one completed analysis pass.
-
-### render
-
-```rust
-pub fn render(report: &Report, format: Format, rules: &[&dyn Trait], times: ScanTimes) -> io::Result<Vec<u8>>
-```
-
-Serializes a complete report as UTF-8 JSON without a BOM.
-
-Paths remain relative to the scan root. Rejects non-UTF-8 paths rather than
-emitting ambiguous lossy names. Analysis errors are SARIF invocation failures
-and GitLab SAST scan messages, not rule findings; GitLab Code Quality
-consumers must also check the process exit status.
-`rules` is the registry that produced `report`; SARIF lists its full rule
-metadata, including any CWE tags, independent of which rules produced findings.
-
-
-## src\rules\quality\path_usage.rs
-
-### impl Rule for PathUsageRule
-
-```rust
-impl Rule for PathUsageRule {
-}
-```
-
-
-
-## src\rules\quality.rs
-
-### BUILT_INS
-
-```rust
-pub static BUILT_INS: &[&dyn Trait]
-```
-
-All built-in quality and hygiene rules, run by `wirelint lint`.
-
-### DEFAULT_MINIMUM_VERSION
-
-```rust
-pub const DEFAULT_MINIMUM_VERSION: Version
-```
-
-Default minimum release for saved LabVIEW files.
-
-### impl Rule for SeparateCompiledCode
-
-```rust
-impl Rule for SeparateCompiledCode {
-}
-```
-
-
-### impl Rule for SavedVersion
-
-```rust
-impl Rule for SavedVersion {
-}
-```
-
-
-### impl Rule for FileDescription
-
-```rust
-impl Rule for FileDescription {
-}
-```
-
-
-### impl Rule for DebuggingStatus
-
-```rust
-impl Rule for DebuggingStatus {
-}
-```
-
-
-### impl Rule for NoBreakpoints
-
-```rust
-impl Rule for NoBreakpoints {
-}
-```
-
-
-### impl Rule for AutoErrorHandling
-
-```rust
-impl Rule for AutoErrorHandling {
-}
-```
-
-
-### impl Rule for PasswordSet
-
-```rust
-impl Rule for PasswordSet {
-}
-```
-
-
-### impl Rule for OrphanedVi
-
-```rust
-impl Rule for OrphanedVi {
-}
-```
-
-
-### impl Rule for ClassMutationHistory
-
-```rust
-impl Rule for ClassMutationHistory {
-}
-```
-
-
-### impl Rule for TerminalStyle
-
-```rust
-impl Rule for TerminalStyle {
-}
-```
-
-
-### CONNECTOR_PANE_PATTERNS
-
-```rust
-pub static CONNECTOR_PANE_PATTERNS: [(&str, u8); N]
-```
-
-Name and terminal count of each of LabVIEW's 36 fixed connector pane
-patterns, indexed by the pattern's catalog offset (its raw `pattern`
-field, from the VI's own Function TypeDesc, right-shifted by 3).
-
-### impl Rule for ConnectorPanePattern
-
-```rust
-impl Rule for ConnectorPanePattern {
-}
-```
-
-
-
-## src\rules\sast\hardcoded_secret.rs
-
-### impl Rule for HardcodedSecretDefault
-
-```rust
-impl Rule for HardcodedSecretDefault {
-}
-```
-
-
-### impl SecretKind
-
-```rust
-impl SecretKind {
-}
-```
-
-
-
-## src\rules\sast\http.rs
-
-### impl Rule for HttpRule
-
-```rust
-impl Rule for HttpRule {
-}
-```
-
-
-
-## src\rules\sast\system_exec.rs
-
-### impl Rule for SystemExecCommandInput
-
-```rust
-impl Rule for SystemExecCommandInput {
-}
-```
-
-
-
-## src\rules\sast.rs
-
-### BUILT_INS
-
-```rust
-pub static BUILT_INS: &[&dyn Trait]
-```
-
-All built-in security rules, run by `wirelint security`.
-
-
-## src\rules.rs
-
-### Severity
-
-```rust
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, Eq, Ord, PartialEq, PartialOrd)]
-pub enum Severity {
-    Info,
-    Warning,
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, ValueEnum)]
+pub enum FailOn {
     Error,
+    Warning,
+    None,
 }
 ```
 
-Ordered finding severity, independent of the configured failure threshold.
+Findings at or above this level cause exit status 1; analysis errors always fail.
 
-### impl fmt::Display for Severity
-
-```rust
-impl fmt::Display for Severity {
-}
-```
-
-
-### Rule
+### impl FailOn
 
 ```rust
-pub trait Rule: Sync {
-    fn id(&self) -> &'static str;
-    fn description(&self) -> &'static str;
-    fn default_severity(&self) -> Severity;
-    fn supports_call_suppression(&self) -> bool;
-    fn check(&self, facts: &FileFacts, options: Option<&RuleConfig>) -> Option<String>;
-    fn cwe(&self) -> &'static [&'static str];
-}
-```
-
-Stateless analysis of facts extracted once by the format layer.
-
-Rules do not read files, print output, or decide process exit status.
-
-
-## src\scan.rs
-
-### discover_files
-
-```rust
-pub fn discover_files(root: &Path, exclude_folders: &[String]) -> io::Result<Vec<PathBuf>>
-```
-
-Finds supported LabVIEW file candidates under `root`.
-
-Traversal is recursive, skips symbolic links and excluded child directories,
-and returns paths relative to `root` in sorted order. Exclusions match literal
-folder names case-sensitively at every depth; the root itself is never excluded.
-
-#### Errors
-
-Returns an error if `root` is not a directory or any filesystem operation
-fails during traversal.
-
-### impl TestDirectory
-
-```rust
-impl TestDirectory {
+impl FailOn {
+    pub fn exceeded_by(self, severity: Severity) -> bool;
 }
 ```
 
 
-### impl Drop for TestDirectory
+### DebuggingState
 
 ```rust
-impl Drop for TestDirectory {
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub enum DebuggingState {
+    Enabled,
+    Disabled,
+}
+```
+
+Debugging state that produces a finding, independent of rule enablement.
+
+### TerminalDisplayStyle
+
+```rust
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq)]
+pub enum TerminalDisplayStyle {
+    DataType,
+    Icon,
+}
+```
+
+Preferred front-panel terminal display style, independent of rule enablement.
+
+### PathTarget
+
+```rust
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, Eq, PartialEq)]
+pub enum PathTarget {
+    Windows,
+    Linux,
+}
+```
+
+Filesystem syntax checked by the path-usage rule.
+
+### DEFAULT_PATH_TARGETS
+
+```rust
+pub const DEFAULT_PATH_TARGETS: [PathTarget; N]
+```
+
+Platforms checked when the path rule has no explicit targets.
+
+### RuleConfig
+
+```rust
+#[derive(Debug, Deserialize)]
+pub struct RuleConfig {
+    pub enabled: bool,
+    pub severity: Option<Severity>,
+    pub minimum_version: Option<Version>,
+    pub maximum_version: Option<Version>,
+    pub fail_when: Option<DebuggingState>,
+    pub preferred_style: Option<TerminalDisplayStyle>,
+    pub allowed_patterns: Option<Vec<String>>,
+    pub targets: Option<Vec<PathTarget>>,
+}
+```
+
+Common options and validated options for individual built-in rules.
+
+### saved_version_bounds
+
+```rust
+pub fn saved_version_bounds(options: Option<&RuleConfig>) -> (Option<Version>, Option<Version>)
+```
+
+Resolves saved-version bounds, including the maximum-only exception.
+
+### RuleCategory
+
+```rust
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RuleCategory {
+    Lint,
+    Security,
+}
+```
+
+Selects which rule section supplies overrides for a command.
+
+### Config
+
+```rust
+#[derive(Debug, Deserialize)]
+pub struct Config {
+    pub fail_on: FailOn,
+    pub exclude_folders: Vec<String>,
+}
+```
+
+Versioned configuration with all built-ins enabled unless overridden.
+
+### impl Default for Config
+
+```rust
+impl Default for Config {
+}
+```
+
+
+### impl Config
+
+```rust
+impl Config {
+    pub fn load_for(path: &Path, category: RuleCategory) -> io::Result<Self>;
+    pub fn check_file(path: &Path) -> io::Result<()>;
+    pub fn load_all(path: &Path) -> io::Result<Self>;
+    pub fn effective_yaml(&self) -> io::Result<String>;
+}
+```
+
+
+### impl EffectiveRule
+
+```rust
+impl<'a> EffectiveRule {
+}
+```
+
+
+### impl Config
+
+```rust
+impl Config {
+    pub fn rules(&self, category: RuleCategory) -> &BTreeMap<String, RuleConfig>;
 }
 ```
 
