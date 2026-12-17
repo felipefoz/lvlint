@@ -5,14 +5,14 @@
 **Version:** 0.1.0
 **License:** MIT
 **Dependencies:**
-- roxmltree (0.21)
 - flate2 (1)
 - md-5 (0.11)
+- roxmltree (0.21)
 **Features:**
 - default: [md5]
 - md5: [dep:md-5]
 
-Generated: 2026-12-17 10:03:53 UTC  
+Generated: 2026-12-17 10:13:33 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents

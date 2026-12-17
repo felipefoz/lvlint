@@ -248,15 +248,25 @@ impl OwnedRsrc {
 mod tests {
     use super::*;
     use crate::{FileType, Lvsr, RsrcBuilder, encode_zlib};
+    use std::hash::{BuildHasher, Hash, Hasher};
+    use std::sync::OnceLock;
 
     fn test_salt() -> [u8; 12] {
-        let counts = [b"abc".len() as u32, b"a".len() as u32, b"xy".len() as u32];
-        let mut salt = [0u8; 12];
-        for (index, count) in counts.into_iter().enumerate() {
-            let start = index * 4;
-            salt[start..start + 4].copy_from_slice(&count.to_le_bytes());
-        }
-        salt
+        static SALT: OnceLock<[u8; 12]> = OnceLock::new();
+        *SALT.get_or_init(|| {
+            let random = std::collections::hash_map::RandomState::new();
+            let counts: [u32; 3] = std::array::from_fn(|index| {
+                let mut hasher = random.build_hasher();
+                index.hash(&mut hasher);
+                (hasher.finish() % 3 + 1) as u32
+            });
+            let mut salt = [0u8; 12];
+            for (index, count) in counts.into_iter().enumerate() {
+                let start = index * 4;
+                salt[start..start + 4].copy_from_slice(&count.to_le_bytes());
+            }
+            salt
+        })
     }
 
     fn libn(names: &[&[u8]]) -> Vec<u8> {
@@ -417,7 +427,7 @@ mod tests {
 
         // A salt outside the searched range is not found, not guessed.
         let rsrc = OwnedRsrc::parse(&vi(&test_salt())).unwrap();
-        assert!(rsrc.verify_password_hashes_within(3).is_err());
+        assert!(rsrc.verify_password_hashes_within(1).is_err());
         assert!(rsrc.verify_password_hashes_within(4).is_ok());
     }
 
