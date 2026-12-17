@@ -7,15 +7,15 @@
 **License:** MIT
 **Repository:** https://github.com/felipefoz/wire-lint
 **Dependencies:**
-- serde_yaml_ng (0.10)
-- serde (1) [features: derive]
-- sha2 (0.10)
 - flate2 (1)
+- serde_yaml_ng (0.10)
+- sha2 (0.11)
 - serde_json (1)
-- lv-file-format
 - clap (4.6.7) [features: derive]
+- lv-file-format
+- serde (1) [features: derive]
 
-Generated: 2026-12-09 08:47:44 UTC  
+Generated: 2026-12-17 09:27:15 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Core Documentation
@@ -26,7 +26,25 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents
 
-### src\analysis.rs
+### src/reports.rs
+
+- pub enum Format
+- pub struct ScanTimes
+- pub fn render
+
+### src/scan.rs
+
+- pub fn discover_files
+- impl tests::TestDirectory
+- impl Drop for tests::TestDirectory
+
+### src/cli.rs
+
+- pub struct Cli
+- impl From for Format
+- pub fn run
+
+### src/analysis.rs
 
 - pub struct Finding
 - pub struct AnalysisError
@@ -35,43 +53,66 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl Report
 - pub fn analyze
 
-### src\cli.rs
+### src/rules/quality/path_usage.rs
 
-- pub struct Cli
-- impl From for Format
-- pub fn run
+- impl Rule for PathUsageRule
 
-### src\config.rs
+### src/rules/quality.rs
 
-- pub enum FailOn
-- impl FailOn
-- pub enum DebuggingState
-- pub enum TerminalDisplayStyle
-- pub enum PathTarget
-- pub const DEFAULT_PATH_TARGETS
-- pub struct RuleConfig
-- pub fn saved_version_bounds
-- pub enum RuleCategory
-- pub struct Config
-- impl Default for Config
-- impl Config
-- impl EffectiveRule
-- impl Config
+- pub static BUILT_INS
+- pub const DEFAULT_MINIMUM_VERSION
+- impl Rule for SeparateCompiledCode
+- impl Rule for SavedVersion
+- impl Rule for FileDescription
+- impl Rule for DebuggingStatus
+- impl Rule for NoBreakpoints
+- impl Rule for AutoErrorHandling
+- impl Rule for PasswordSet
+- impl Rule for OrphanedVi
+- impl Rule for ClassMutationHistory
+- impl Rule for TerminalStyle
+- pub static CONNECTOR_PANE_PATTERNS
+- impl Rule for ConnectorPanePattern
 
-### src\dataflow.rs
+### src/rules/sast.rs
 
-- impl Trace
+- pub static BUILT_INS
 
-### src\formats\heap.rs
+### src/rules/sast/hardcoded_secret.rs
+
+- impl Rule for HardcodedSecretDefault
+- impl SecretKind
+
+### src/rules/sast/http.rs
+
+- impl Rule for HttpRule
+
+### src/rules/sast/system_exec.rs
+
+- impl Rule for SystemExecCommandInput
+
+### src/rules.rs
+
+- pub mod quality
+- pub mod sast
+- pub enum Severity
+- impl fmt::Display for Severity
+- pub trait Rule
+
+### src/formats/heap.rs
 
 - pub use lv_file_format::DiagramStringConstant
 
-### src\formats\suppression.rs
+### src/formats/suppression.rs
 
 - pub use lv_file_format::{ObjectId, SourceHeap}
 - pub struct Directive
 
-### src\formats.rs
+### src/dataflow.rs
+
+- impl Trace
+
+### src/formats.rs
 
 - pub use heap::DiagramStringConstant
 - pub use lv_file_format::DefaultStringValue
@@ -91,63 +132,22 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_facts_with_options
 - pub fn directive_rule
 
-### src\reports.rs
+### src/config.rs
 
-- pub enum Format
-- pub struct ScanTimes
-- pub fn render
-
-### src\rules\quality\path_usage.rs
-
-- impl Rule for PathUsageRule
-
-### src\rules\quality.rs
-
-- pub static BUILT_INS
-- pub const DEFAULT_MINIMUM_VERSION
-- impl Rule for SeparateCompiledCode
-- impl Rule for SavedVersion
-- impl Rule for FileDescription
-- impl Rule for DebuggingStatus
-- impl Rule for NoBreakpoints
-- impl Rule for AutoErrorHandling
-- impl Rule for PasswordSet
-- impl Rule for OrphanedVi
-- impl Rule for ClassMutationHistory
-- impl Rule for TerminalStyle
-- pub static CONNECTOR_PANE_PATTERNS
-- impl Rule for ConnectorPanePattern
-
-### src\rules\sast\hardcoded_secret.rs
-
-- impl Rule for HardcodedSecretDefault
-- impl SecretKind
-
-### src\rules\sast\http.rs
-
-- impl Rule for HttpRule
-
-### src\rules\sast\system_exec.rs
-
-- impl Rule for SystemExecCommandInput
-
-### src\rules\sast.rs
-
-- pub static BUILT_INS
-
-### src\rules.rs
-
-- pub mod quality
-- pub mod sast
-- pub enum Severity
-- impl fmt::Display for Severity
-- pub trait Rule
-
-### src\scan.rs
-
-- pub fn discover_files
-- impl tests::TestDirectory
-- impl Drop for tests::TestDirectory
+- pub enum FailOn
+- impl FailOn
+- pub enum DebuggingState
+- pub enum TerminalDisplayStyle
+- pub enum PathTarget
+- pub const DEFAULT_PATH_TARGETS
+- pub struct RuleConfig
+- pub fn saved_version_bounds
+- pub enum RuleCategory
+- pub struct Config
+- impl Default for Config
+- impl Config
+- impl EffectiveRule
+- impl Config
 
 ---
 
@@ -288,7 +288,7 @@ lv-file-format = { path = "lv-file-format", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml_ng = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 
 # The profile that 'dist' will build with
 [profile.dist]
