@@ -7,15 +7,15 @@
 **License:** MIT
 **Repository:** https://github.com/felipefoz/wire-lint
 **Dependencies:**
+- serde (1) [features: derive]
+- serde_json (1)
+- clap (4.6.7) [features: derive]
 - flate2 (1)
 - serde_yaml_ng (0.10)
 - sha2 (0.11)
-- serde_json (1)
-- clap (4.6.7) [features: derive]
 - lv-file-format
-- serde (1) [features: derive]
 
-Generated: 2026-12-17 09:27:15 UTC  
+Generated: 2026-12-17 10:03:53 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Core Documentation
@@ -25,37 +25,6 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - [Cargo.toml](Cargo.toml): Project configuration and dependencies
 
 ## Table of Contents
-
-### src/reports.rs
-
-- pub enum Format
-- pub struct ScanTimes
-- pub fn render
-
-### src/scan.rs
-
-- pub fn discover_files
-- impl tests::TestDirectory
-- impl Drop for tests::TestDirectory
-
-### src/cli.rs
-
-- pub struct Cli
-- impl From for Format
-- pub fn run
-
-### src/analysis.rs
-
-- pub struct Finding
-- pub struct AnalysisError
-- pub struct Skipped
-- pub struct Report
-- impl Report
-- pub fn analyze
-
-### src/rules/quality/path_usage.rs
-
-- impl Rule for PathUsageRule
 
 ### src/rules/quality.rs
 
@@ -74,22 +43,26 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub static CONNECTOR_PANE_PATTERNS
 - impl Rule for ConnectorPanePattern
 
-### src/rules/sast.rs
-
-- pub static BUILT_INS
-
 ### src/rules/sast/hardcoded_secret.rs
 
 - impl Rule for HardcodedSecretDefault
 - impl SecretKind
 
+### src/rules/sast/system_exec.rs
+
+- impl Rule for SystemExecCommandInput
+
 ### src/rules/sast/http.rs
 
 - impl Rule for HttpRule
 
-### src/rules/sast/system_exec.rs
+### src/rules/quality/path_usage.rs
 
-- impl Rule for SystemExecCommandInput
+- impl Rule for PathUsageRule
+
+### src/rules/sast.rs
+
+- pub static BUILT_INS
 
 ### src/rules.rs
 
@@ -99,6 +72,50 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl fmt::Display for Severity
 - pub trait Rule
 
+### src/reports.rs
+
+- pub enum Format
+- pub struct ScanTimes
+- pub fn render
+
+### src/cli.rs
+
+- pub struct Cli
+- impl From for Format
+- pub fn run
+
+### src/config.rs
+
+- pub enum FailOn
+- impl FailOn
+- pub enum DebuggingState
+- pub enum TerminalDisplayStyle
+- pub enum PathTarget
+- pub const DEFAULT_PATH_TARGETS
+- pub struct RuleConfig
+- pub fn saved_version_bounds
+- pub enum RuleCategory
+- pub struct Config
+- impl Default for Config
+- impl Config
+- impl EffectiveRule
+- impl Config
+
+### src/scan.rs
+
+- pub fn discover_files
+- impl tests::TestDirectory
+- impl Drop for tests::TestDirectory
+
+### src/analysis.rs
+
+- pub struct Finding
+- pub struct AnalysisError
+- pub struct Skipped
+- pub struct Report
+- impl Report
+- pub fn analyze
+
 ### src/formats/heap.rs
 
 - pub use lv_file_format::DiagramStringConstant
@@ -107,10 +124,6 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 - pub use lv_file_format::{ObjectId, SourceHeap}
 - pub struct Directive
-
-### src/dataflow.rs
-
-- impl Trace
 
 ### src/formats.rs
 
@@ -132,22 +145,9 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_facts_with_options
 - pub fn directive_rule
 
-### src/config.rs
+### src/dataflow.rs
 
-- pub enum FailOn
-- impl FailOn
-- pub enum DebuggingState
-- pub enum TerminalDisplayStyle
-- pub enum PathTarget
-- pub const DEFAULT_PATH_TARGETS
-- pub struct RuleConfig
-- pub fn saved_version_bounds
-- pub enum RuleCategory
-- pub struct Config
-- impl Default for Config
-- impl Config
-- impl EffectiveRule
-- impl Config
+- impl Trace
 
 ---
 
