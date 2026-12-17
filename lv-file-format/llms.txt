@@ -5,14 +5,14 @@
 **Version:** 0.1.0
 **License:** MIT
 **Dependencies:**
-- flate2 (1)
-- md-5 (0.10)
 - roxmltree (0.21)
+- flate2 (1)
+- md-5 (0.11)
 **Features:**
 - default: [md5]
 - md5: [dep:md-5]
 
-Generated: 2026-12-09 09:19:00 UTC  
+Generated: 2026-12-17 10:03:53 UTC  
 Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Core Documentation
@@ -22,53 +22,7 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 
 ## Table of Contents
 
-### src\blocks.rs
-
-- pub const GLOBAL_VI_TYPE
-- pub const POLYMORPHIC_VI_TYPE
-- pub struct Lvsr
-- impl Lvsr
-- pub struct Bdpw
-- impl Bdpw
-- pub fn parse_strg_description
-- pub fn parse_conp_type_id
-- pub struct Dthp
-- impl Dthp
-
-### src\bytes.rs
-
-- pub struct Reader
-- impl Reader
-- pub struct Writer
-- impl Writer
-
-### src\default_data.rs
-
-- pub struct DefaultStringValue
-- pub struct DefaultStrings
-- pub fn read_default_strings
-
-### src\error.rs
-
-- pub enum Error
-- impl Error
-- pub type Result
-- impl fmt::Display for Error
-- impl std::error::Error for Error
-- impl From for std::io::Error
-
-### src\heap\graph.rs
-
-- pub const MAX_OBJECTS
-- pub const MAX_ENDPOINTS
-- pub const MAX_DEPTH
-- pub struct DiagramGraph
-- pub struct GraphObject
-- pub struct Signal
-- pub enum GraphIssue
-- impl DiagramGraph
-
-### src\heap.rs
+### src/heap.rs
 
 - pub mod graph
 - pub mod tags
@@ -114,27 +68,21 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - impl NameLabel
 - pub fn type_id
 
-### src\lib.rs
+### src/error.rs
 
-- pub mod heap
-- pub mod links
-- pub mod password_hash
-- pub mod vctp
-- pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
-- pub use bytes::{Reader, Writer}
-- pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
-- pub use error::{Error, Result}
-- pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
-- pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
-- pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
-- pub use path::{PathEncoding, PathKind, Pth}
-- pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
-- pub use vctp::Vctp
-- pub use version::Version
-- pub use vi_tags::SOURCE_ONLY_TAG
-- pub use xml::{XmlDocument, XmlKind}
+- pub enum Error
+- impl Error
+- pub type Result
+- impl fmt::Display for Error
+- impl std::error::Error for Error
+- impl From for std::io::Error
 
-### src\links.rs
+### src/vi_tags.rs
+
+- pub const SOURCE_ONLY_TAG
+- impl OwnedRsrc
+
+### src/links.rs
 
 - pub const MAX_LINKS
 - pub const NO_PAD_KINDS
@@ -146,22 +94,7 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub struct LinkSection
 - impl LinkSection
 
-### src\password_hash.rs
-
-- pub const DEFAULT_SALT_LIMIT
-- pub struct PasswordSalt
-- impl PasswordSalt
-- impl Fields
-- impl OwnedRsrc
-
-### src\path.rs
-
-- pub enum PathEncoding
-- pub enum PathKind
-- pub struct Pth
-- impl Pth
-
-### src\rsrc.rs
+### src/rsrc.rs
 
 - pub struct Limits
 - impl Default for Limits
@@ -183,7 +116,34 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub struct RsrcBuilder
 - impl RsrcBuilder
 
-### src\vctp.rs
+### src/lib.rs
+
+- pub mod heap
+- pub mod links
+- pub mod password_hash
+- pub mod vctp
+- pub use blocks::{Bdpw, Dthp, GLOBAL_VI_TYPE, Lvsr, POLYMORPHIC_VI_TYPE, parse_conp_type_id, parse_strg_description}
+- pub use bytes::{Reader, Writer}
+- pub use default_data::{DefaultStringValue, DefaultStrings, read_default_strings}
+- pub use error::{Error, Result}
+- pub use heap::graph::{DiagramGraph, GraphIssue, GraphObject, Signal}
+- pub use heap::{ControlDefault, DiagramHeapFacts, DiagramStringConstant, HeapNode, HeapPathValue, ObjectId, Scope, SourceHeap}
+- pub use links::{LinkBlock, LinkObject, LinkParseMode, LinkPayload, LinkSection}
+- pub use path::{PathEncoding, PathKind, Pth}
+- pub use rsrc::{BlockRef, Coding, FileType, Limits, OwnedRsrc, OwnedSection, ParseOptions, Rsrc, RsrcBuilder, SectionRef, encode_zlib}
+- pub use vctp::Vctp
+- pub use version::Version
+- pub use vi_tags::SOURCE_ONLY_TAG
+- pub use xml::{XmlDocument, XmlKind}
+
+### src/xml.rs
+
+- pub enum XmlKind
+- impl XmlKind
+- pub struct XmlDocument
+- impl XmlDocument
+
+### src/vctp.rs
 
 - pub const MAX_VCTP_ENTRIES
 - pub struct Vctp
@@ -191,22 +151,62 @@ Created by: [cargo-llms-txt](https://github.com/masinc/cargo-llms-txt)
 - pub fn read_td_header
 - pub fn read_variable
 
-### src\version.rs
+### src/password_hash.rs
+
+- pub const DEFAULT_SALT_LIMIT
+- pub struct PasswordSalt
+- impl PasswordSalt
+- impl Fields
+- impl OwnedRsrc
+
+### src/default_data.rs
+
+- pub struct DefaultStringValue
+- pub struct DefaultStrings
+- pub fn read_default_strings
+
+### src/path.rs
+
+- pub enum PathEncoding
+- pub enum PathKind
+- pub struct Pth
+- impl Pth
+
+### src/bytes.rs
+
+- pub struct Reader
+- impl Reader
+- pub struct Writer
+- impl Writer
+
+### src/heap/graph.rs
+
+- pub const MAX_OBJECTS
+- pub const MAX_ENDPOINTS
+- pub const MAX_DEPTH
+- pub struct DiagramGraph
+- pub struct GraphObject
+- pub struct Signal
+- pub enum GraphIssue
+- impl DiagramGraph
+
+### src/blocks.rs
+
+- pub const GLOBAL_VI_TYPE
+- pub const POLYMORPHIC_VI_TYPE
+- pub struct Lvsr
+- impl Lvsr
+- pub struct Bdpw
+- impl Bdpw
+- pub fn parse_strg_description
+- pub fn parse_conp_type_id
+- pub struct Dthp
+- impl Dthp
+
+### src/version.rs
 
 - pub struct Version
 - impl Version
-
-### src\vi_tags.rs
-
-- pub const SOURCE_ONLY_TAG
-- impl OwnedRsrc
-
-### src\xml.rs
-
-- pub enum XmlKind
-- impl XmlKind
-- pub struct XmlDocument
-- impl XmlDocument
 
 ---
 
@@ -233,9 +233,9 @@ md5 = ["dep:md-5"]
 
 [dependencies]
 flate2 = "1"
-# MD5 for the BDPW integrity hashes. RustCrypto `md-5` 0.10 shares the `digest`
-# 0.10 that `sha2` already brings in, so it adds no second digest version.
-md-5 = { version = "0.10", optional = true }
+# MD5 for the BDPW integrity hashes. RustCrypto `md-5` 0.11 shares the `digest`
+# 0.11 that `sha2` already brings in, so it adds no second digest version.
+md-5 = { version = "0.11", optional = true }
 roxmltree = "0.21"
 ```
 
