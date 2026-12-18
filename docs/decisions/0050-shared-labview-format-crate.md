@@ -98,8 +98,7 @@ keeps unknown tails raw.
 ### Consequences
 
 - Workspace changes are needed in `dist-workspace.toml` (`members =
-  ["cargo:."]`), CI, the packaging assets and `cargo llms-txt`. Each is its own
-  step.
+  ["cargo:."]`), CI, and the packaging assets. Each is its own step.
 - This record amends decision 0001: the references now cover reading and
   writing, and the source policy above applies.
 - `THIRD_PARTY_NOTICES.md` and lvpm's `PROVENANCE.md` should be consolidated in
@@ -536,8 +535,8 @@ are gone. WireLint depends on the crate with `default-features = false`; a
 dev-dependency enables `md5` for the real-fixture tests. CI and the release
 gate run `--workspace` tests and Clippy (`3c79ae8`). Format notices live in
 `lv-file-format/THIRD_PARTY_NOTICES.md`, with a rule-level table in the root
-file. The crate has its own `llms.txt` pair (`cargo llms-txt --path
-lv-file-format`, recorded as an amendment to decision 0047).
+file. The generated context files were removed from WireLint under decision
+0047's retirement amendment.
 
 Verification in place:
 - Every `tests/fixtures` binary round-trips byte for byte; the block-edit
@@ -627,12 +626,7 @@ VI and LabVIEW version.
    `security`, compared with the baseline and checked for 0 analysis errors;
    `cargo test -p lv-file-format` while iterating; `cargo test --workspace`
    last. The CLI suite takes about ten minutes, so run it in the background.
-3. Regenerate the LLM context after Rust changes: `cargo llms-txt --path
-   lv-file-format` for the crate, and `cargo llms-txt` for the root package.
-   The root pair has not been regenerated since the migration, because its
-   output differed only in ordering and timestamp; regenerate it when the root
-   package changes, and revert the noise if nothing else moved.
-4. LabVIEW load tests use the MCP server, not `LabVIEWCLI`: `RunVI` from
+3. LabVIEW load tests use the MCP server, not `LabVIEWCLI`: `RunVI` from
    LabVIEW CLI failed with error 1031 on the untouched control, so its result is
    not evidence. Tools: `lvai_ensure_labview`, `lvai_audit_files`,
    `lvai_open_file`, `lvai_describe_vi`, `lvai_run_vi_as_top_level`. Work on copies
@@ -786,11 +780,6 @@ confirmed when picked up.
   still link to the root file. The crate notices link to WireLint's decision
   records, and those links need rewriting when the crate leaves the repository.
   lvpm's `PROVENANCE.md` is not yet consolidated.
-- [x] LLM context: `cargo llms-txt` run on the root produces only ordering and
-  timestamp noise (it covers just the root package), so the root pair was not
-  regenerated. The crate now has its own pair (`cargo llms-txt --path
-  lv-file-format`), recorded as an amendment to decision 0047 and added to
-  `AGENTS.md` and `CONTRIBUTING.md`.
 - [ ] Consolidate lvpm's `PROVENANCE.md` into the crate notices when the lvpm
   validation starts.
 

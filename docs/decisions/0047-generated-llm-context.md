@@ -1,6 +1,6 @@
 # Generated LLM context
 
-- Status: Accepted
+- Status: Deprecated
 - Date: 2026-11-26
 
 ## Context
@@ -33,11 +33,8 @@ includes timestamps and uses platform-specific paths and filesystem ordering,
 so byte-for-byte regeneration is not stable. Review generated changes and do
 not enforce a byte-for-byte freshness check in CI.
 
-## Amendment: standalone format crate (2026-12-18)
+## Amendment: context files retired (2026-12-18)
 
-The root run describes only the root `wirelint` package, so the format code that
-moved to `lv-file-format` (decision 0050) is absent from it. The crate is now
-maintained in its own repository, where its generated pair is kept with its
-sources. Generate that pair in the format repository when its Rust sources,
-`Cargo.toml`, or README change. The root pair describes WireLint and lists the
-format crate as a Git dependency.
+The project has stopped maintaining generated LLM context. The root context
+files and their generation instructions have been removed. Source and user
+documentation remain the maintained references.

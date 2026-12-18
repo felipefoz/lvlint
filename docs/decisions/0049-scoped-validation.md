@@ -5,9 +5,9 @@
 
 ## Context
 
-Validation (formatting, Clippy, fixture runs, generated context, and the full
-`cargo test` suite) was required for every change, including documentation-only
-changes that no Rust check can affect. The full suite is slow, roughly twelve
+Validation (formatting, Clippy, fixture runs, and the full `cargo test` suite)
+was required for every change, including documentation-only changes that no
+Rust check can affect. The full suite is slow, roughly twelve
 minutes, mostly from the CLI integration tests. Deferring it until after a
 commit was considered, but a failure then forces an amended or follow-up commit.
 
@@ -18,7 +18,7 @@ commit was considered, but a failure then forces an amended or follow-up commit.
   are checked for links and table consistency instead.
 - For changes in scope, run every check before committing: `cargo fmt --check`,
   Clippy when practical, the fixture `lint` and `security` runs,
-  `cargo llms-txt` where required, and the full `cargo test` suite last.
+  and the full `cargo test` suite last.
 - Use targeted `cargo test <name>` runs while iterating, and run the full suite
   once the other checks pass.
 

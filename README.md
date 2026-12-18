@@ -74,7 +74,6 @@ Reference material:
 - [Decision records](docs/decisions/): why behavior was chosen
 - [Project roadmap](docs/roadmap.md): deferred features
 - [Changelog](CHANGELOG.md)
-- [LLM project overview](llms.txt) and [full source context](llms-full.txt)
 
 ## How it works
 
