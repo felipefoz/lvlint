@@ -16,7 +16,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "wirelint",
+    name = "lvlint",
     version,
     about = "Static analysis for LabVIEW",
     long_about = "Analyze LabVIEW files and report quality or security findings."
@@ -30,8 +30,8 @@ pub struct Cli {
 enum Command {
     /// Run built-in quality analysis rules.
     #[command(
-        after_long_help = "The path-usage rule reports empty ordinary scalar path constants, absolute scalar paths, and invalid path syntax. Its targets option accepts windows and/or linux (default: both). Attach a '#wirelint-ignore path-usage' free-label comment arrow to a constant or front-panel control/terminal to ignore only that object's values. Linked front-panel pane labels are supported; unlinked front-panel labels are inert. Invalid links and linked directives for VI-wide rules are analysis errors. Ignores never suppress analysis errors.",
-        long_about = "Recursively analyze .vi, .vit, .vim, .ctl, .lvproj, .lvclass, and .lvlib files (case-insensitive). Skip .llb archives and symbolic links below the root. An unlinked '#wirelint-ignore RULE-ID' directive in a VI block-diagram free label or on a standalone line in an XML file's own description skips that enabled rule's findings for that file and is reported on stdout. Directive lines alone do not satisfy file-description. All built-in rules are enabled by default, including saved-version with a minimum saved LabVIEW version of 20.0 and no maximum. The class-mutation-history rule warns when an .lvclass contains mutation-history content in its NI.LVClass.Geneology XML property. The orphaned-vi rule resolves owner paths relative to the VI file and library member URLs relative to the library file. Library VI items without a URL attribute are skipped. The connector-pane-pattern rule skips global and polymorphic VIs without a connector pane. The auto-error-handling rule skips global and polymorphic VIs because they have no executable diagram of their own. Configure inclusive minimum-version and/or maximum-version bounds in YAML; a maximum-only configuration has no minimum. The debugging-status rule flags VIs with debugging enabled by default; set fail-when: disabled in YAML to reverse the check. The no-breakpoints rule reports VIs saved with block diagram breakpoints as errors by default. Print the scan type on stdout. Show summary totals and elapsed scan time by default; use --verbose for individual findings, without listing every discovered path. Elapsed time covers discovery and analysis, excluding configuration loading and final report rendering. Analysis errors always include file details. Exit status: 0 = success, 1 = threshold reached, 2 = configuration, I/O, or analysis error. Unsupported binary formats are errors, never passing checks."
+        after_long_help = "The path-usage rule reports empty ordinary scalar path constants, absolute scalar paths, and invalid path syntax. Its targets option accepts windows and/or linux (default: both). Attach a '#lvlint-ignore path-usage' free-label comment arrow to a constant or front-panel control/terminal to ignore only that object's values. Linked front-panel pane labels are supported; unlinked front-panel labels are inert. Invalid links and linked directives for VI-wide rules are analysis errors. Ignores never suppress analysis errors.",
+        long_about = "Recursively analyze .vi, .vit, .vim, .ctl, .lvproj, .lvclass, and .lvlib files (case-insensitive). Skip .llb archives and symbolic links below the root. An unlinked '#lvlint-ignore RULE-ID' directive in a VI block-diagram free label or on a standalone line in an XML file's own description skips that enabled rule's findings for that file and is reported on stdout. Directive lines alone do not satisfy file-description. All built-in rules are enabled by default, including saved-version with a minimum saved LabVIEW version of 20.0 and no maximum. The class-mutation-history rule warns when an .lvclass contains mutation-history content in its NI.LVClass.Geneology XML property. The orphaned-vi rule resolves owner paths relative to the VI file and library member URLs relative to the library file. Library VI items without a URL attribute are skipped. The connector-pane-pattern rule skips global and polymorphic VIs without a connector pane. The auto-error-handling rule skips global and polymorphic VIs because they have no executable diagram of their own. Configure inclusive minimum-version and/or maximum-version bounds in YAML; a maximum-only configuration has no minimum. The debugging-status rule flags VIs with debugging enabled by default; set fail-when: disabled in YAML to reverse the check. The no-breakpoints rule reports VIs saved with block diagram breakpoints as errors by default. Print the scan type on stdout. Show summary totals and elapsed scan time by default; use --verbose for individual findings, without listing every discovered path. Elapsed time covers discovery and analysis, excluding configuration loading and final report rendering. Analysis errors always include file details. Exit status: 0 = success, 1 = threshold reached, 2 = configuration, I/O, or analysis error. Unsupported binary formats are errors, never passing checks."
     )]
     Lint {
         /// Folder to scan.
@@ -56,7 +56,7 @@ enum Command {
     /// Discover LabVIEW files and run enabled security analysis rules.
     #[command(
         visible_alias = "sast",
-        after_long_help = "A '#wirelint-ignore RULE-ID' free-label comment arrow suppresses only the linked string constant/control for hardcoded-secret-default, or the linked call node for System Exec and HTTP call rules. Unlinked diagram directives remain file-wide. Linked front-panel pane labels are supported; unlinked front-panel labels are inert. Invalid links are analysis errors. Ignores never suppress incomplete analysis or other analysis errors.",
+        after_long_help = "A '#lvlint-ignore RULE-ID' free-label comment arrow suppresses only the linked string constant/control for hardcoded-secret-default, or the linked call node for System Exec and HTTP call rules. Unlinked diagram directives remain file-wide. Linked front-panel pane labels are supported; unlinked front-panel labels are inert. Invalid links are analysis errors. Ignores never suppress incomplete analysis or other analysis errors.",
         long_about = "Recursively analyze the same file types as 'lint', using a separate security-focused rule registry. Print the scan type on stdout. The hardcoded-secret-default rule checks VI string defaults and scalar block-diagram string constants for credentials (credential-named controls and constants, key/value assignments, URL credentials, private keys, and well-known token formats) and does not report the stored value. The system-exec-command-input rule reviews front-panel control influence on NI System Exec.vi command input through direct wires or Concatenate Strings. Calls alone and constant-only commands are not findings. HTTP rules review control-influenced request URLs, URLs without a proven HTTPS scheme, and disabled server verification. Unsupported call-link layouts or input paths are analysis errors, even with --fail-on none. Findings mean 'needs review', not 'confirmed exploitable'. Use --format gitlab-sast to write a GitLab Security Report Schema report for artifacts:reports:sast. Exit status: 0 = success, 1 = threshold reached, 2 = configuration, I/O, or analysis error."
     )]
     Security {
@@ -190,7 +190,7 @@ pub fn run(cli: Cli, output: &mut impl Write, errors: &mut impl Write) -> io::Re
                     )
                 })?;
             destination
-                .write_all(include_bytes!("../docs/wirelint.example.yaml"))
+                .write_all(include_bytes!("../docs/lvlint.example.yaml"))
                 .map_err(|error| {
                     io::Error::new(
                         error.kind(),
@@ -272,7 +272,7 @@ fn run_rules(
             .unwrap_or_default();
         writeln!(
             output,
-            "{}: skipped [{}]{scope} (#wirelint-ignore directive)",
+            "{}: skipped [{}]{scope} (#lvlint-ignore directive)",
             skipped.path.display(),
             skipped.rule
         )?;
@@ -401,7 +401,7 @@ mod tests {
     #[test]
     fn accepts_lint_configuration_and_threshold() {
         let cli = Cli::try_parse_from([
-            "wirelint",
+            "lvlint",
             "lint",
             "project",
             "--config",
@@ -416,31 +416,31 @@ mod tests {
             if folder == std::path::Path::new("project") && config == std::path::Path::new("checks.yaml"))
         );
         assert!(matches!(
-            Cli::try_parse_from(["wirelint", "lint", "project"])
+            Cli::try_parse_from(["lvlint", "lint", "project"])
                 .unwrap()
                 .command,
             Command::Lint { verbose: false, .. }
         ));
         assert!(matches!(
-            Cli::try_parse_from(["wirelint", "lint", "project", "-v"])
+            Cli::try_parse_from(["lvlint", "lint", "project", "-v"])
                 .unwrap()
                 .command,
             Command::Lint { verbose: true, .. }
         ));
-        assert!(Cli::try_parse_from(["wirelint", "lint", ".", "--fail-on", "info"]).is_err());
+        assert!(Cli::try_parse_from(["lvlint", "lint", ".", "--fail-on", "info"]).is_err());
     }
 
     #[test]
     fn security_is_primary_and_sast_is_an_alias() {
         for name in ["security", "sast"] {
             assert!(matches!(
-                Cli::try_parse_from(["wirelint", name, "project", "--verbose"])
+                Cli::try_parse_from(["lvlint", name, "project", "--verbose"])
                     .unwrap()
                     .command,
                 Command::Security { verbose: true, .. }
             ));
         }
-        assert!(Cli::try_parse_from(["wirelint", "scan", "project"]).is_err());
+        assert!(Cli::try_parse_from(["lvlint", "scan", "project"]).is_err());
         let help = Cli::command().render_long_help().to_string();
         assert!(help.contains("security"), "{help}");
         assert!(help.contains("sast"), "{help}");
@@ -467,7 +467,7 @@ mod tests {
             .unwrap()
             .to_string();
         assert_eq!(lint_about, "Run built-in quality analysis rules");
-        assert!(Cli::try_parse_from(["wirelint", "rules"]).is_err());
+        assert!(Cli::try_parse_from(["lvlint", "rules"]).is_err());
     }
 
     #[test]
@@ -475,7 +475,7 @@ mod tests {
         for format in ["gitlab-code-quality", "gitlab"] {
             assert!(
                 Cli::try_parse_from([
-                    "wirelint",
+                    "lvlint",
                     "lint",
                     ".",
                     "--format",
@@ -539,7 +539,7 @@ mod tests {
             "auto-error-handling rule skips global and polymorphic VIs",
             "path-usage rule reports empty ordinary scalar path constants",
             "windows and/or linux",
-            "#wirelint-ignore RULE-ID",
+            "#lvlint-ignore RULE-ID",
             "comment arrow",
             "Ignores never suppress analysis errors",
             "XML file's own description",

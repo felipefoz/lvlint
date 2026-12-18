@@ -1,12 +1,12 @@
 # Rule configuration
 
-Without a configuration file, WireLint enables every built-in rule with its
+Without a configuration file, LVLint enables every built-in rule with its
 default severity, uses the `error` failure threshold, and excludes no folders.
 
 Load YAML explicitly:
 
 ```text
-wirelint lint path/to/project --config checks.yaml
+lvlint lint path/to/project --config checks.yaml
 ```
 
 There is no automatic configuration-file discovery. The configuration path is
@@ -15,7 +15,7 @@ relative to the current working directory, not the scanned folder.
 Check a configuration before scanning:
 
 ```text
-wirelint config check checks.yaml
+lvlint config check checks.yaml
 ```
 
 This validates the complete file, including both rule registries, without
@@ -24,9 +24,9 @@ reading any LabVIEW files.
 Create an example configuration or display the effective configuration:
 
 ```text
-wirelint config init checks.yaml
-wirelint config show checks.yaml
-wirelint config show
+lvlint config init checks.yaml
+lvlint config show checks.yaml
+lvlint config show
 ```
 
 `init` requires a destination whose parent exists and never overwrites an
@@ -40,21 +40,21 @@ and omits absent version bounds.
 
 ## Configuration template
 
-Copy [`wirelint.example.yaml`](../wirelint.example.yaml) as a starting point,
+Copy [`lvlint.example.yaml`](../lvlint.example.yaml) as a starting point,
 or use it directly for `lint` from the repository root:
 
 ```text
-wirelint lint path/to/project --config docs/wirelint.example.yaml
+lvlint lint path/to/project --config docs/lvlint.example.yaml
 ```
 
 The same file configures both command-specific registries. `lint.rules` and
 `security.rules` keep their options separate:
 
 ```text
-wirelint security path/to/project --config docs/wirelint.example.yaml
+lvlint security path/to/project --config docs/lvlint.example.yaml
 ```
 
-The [configuration template](../wirelint.example.yaml) lists every rule in both
+The [configuration template](../lvlint.example.yaml) lists every rule in both
 registries. Rust tests check the listed rules and their default severities.
 The connector pane pattern is an example restriction, not a built-in default.
 Adjust `enabled` and `severity` in your copy to
@@ -64,7 +64,7 @@ select the checks and levels for your project. It excludes folders named
 ## Schema
 
 The schema lists every rule; the
-[configuration template](../wirelint.example.yaml) holds the same keys with
+[configuration template](../lvlint.example.yaml) holds the same keys with
 comments.
 
 ```yaml
@@ -194,7 +194,7 @@ map does not disable built-ins. An empty options mapping also retains defaults.
 Use `{}` for a configuration with no overrides.
 
 Unknown rule IDs, unknown options, duplicate keys, unsupported schema versions,
-invalid YAML, and invalid option values are errors. WireLint reports the
+invalid YAML, and invalid option values are errors. LVLint reports the
 configuration path and exits with status 2 before scanning. This version
 supports a single YAML document; custom scripts are not supported. Rule-specific
 options are accepted only for the rule that defines them. Rule IDs are checked
@@ -290,7 +290,7 @@ same threshold; verbosity is a CLI presentation option, not a YAML setting.
 The command-line threshold overrides YAML:
 
 ```text
-wirelint lint path/to/project --config checks.yaml --fail-on warning
+lvlint lint path/to/project --config checks.yaml --fail-on warning
 ```
 
 If all rules are disabled, discovery still runs, but file contents are not read

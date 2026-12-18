@@ -1,14 +1,14 @@
 # Security analysis rules
 
-Security rules run with `wirelint security` and are listed separately from the
-quality and source-control hygiene rules used by `wirelint lint`. They read
+Security rules run with `lvlint security` and are listed separately from the
+quality and source-control hygiene rules used by `lvlint lint`. They read
 stored facts from LabVIEW files. The System Exec and HTTP rules follow a
 limited set of local block-diagram connections.
 Findings are review signals, not confirmation of exploitability.
 
 All security rules are enabled by default and use the shared `enabled` and
 `severity` options. Configure them under `security.rules` in the
-[configuration template](../wirelint.example.yaml), and see the
+[configuration template](../lvlint.example.yaml), and see the
 [configuration guide](configuration.md) for schema and exit-threshold details.
 
 ## Rules
@@ -174,7 +174,7 @@ security:
       enabled: false
 ```
 
-An unlinked `#wirelint-ignore system-exec-command-input` diagram directive
+An unlinked `#lvlint-ignore system-exec-command-input` diagram directive
 suppresses this rule's findings for the file. Attach the comment arrow to one
 System Exec call node to suppress only that call's finding. An arrow to an input
 control does not suppress downstream calls. Command-path extraction still runs;

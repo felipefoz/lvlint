@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in contributing to WireLint.
+Thanks for your interest in contributing to LVLint.
 
 ## Development setup
 
@@ -65,7 +65,7 @@ Refs: #123
 
 ## Platform compatibility
 
-WireLint targets both Windows and Linux. Prefer cross-platform Rust APIs, avoid assumptions about path separators, shells, or filesystem behavior, and isolate platform-specific code when it is unavoidable. For platform-sensitive changes, test on both operating systems when possible and state which platforms were validated.
+LVLint targets both Windows and Linux. Prefer cross-platform Rust APIs, avoid assumptions about path separators, shells, or filesystem behavior, and isolate platform-specific code when it is unavoidable. For platform-sensitive changes, test on both operating systems when possible and state which platforms were validated.
 
 ## Design and documentation
 

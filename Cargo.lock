@@ -279,6 +279,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "lvlint"
+version = "0.4.0"
+dependencies = [
+ "clap",
+ "flate2",
+ "lv-file-format",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha2",
+]
+
+[[package]]
 name = "md-5"
 version = "0.10.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -476,19 +489,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
  "windows-link",
-]
-
-[[package]]
-name = "wirelint"
-version = "0.4.0"
-dependencies = [
- "clap",
- "flate2",
- "lv-file-format",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2",
 ]
 
 [[package]]

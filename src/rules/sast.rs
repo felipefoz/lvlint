@@ -1,4 +1,4 @@
-//! Built-in security analysis rules, run by `wirelint security`.
+//! Built-in security analysis rules, run by `lvlint security`.
 //!
 //! This module only registers rules; each rule family and its detection logic
 //! live together in a submodule.
@@ -12,7 +12,7 @@ use hardcoded_secret::HardcodedSecretDefault;
 use http::HttpRule;
 use system_exec::SystemExecCommandInput;
 
-/// All built-in security rules, run by `wirelint security`.
+/// All built-in security rules, run by `lvlint security`.
 pub static BUILT_INS: &[&dyn Rule] = &[
     &HardcodedSecretDefault,
     &SystemExecCommandInput,

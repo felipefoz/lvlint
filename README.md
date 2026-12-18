@@ -1,4 +1,4 @@
-# WireLint
+# LVLint
 
 [![CI](https://img.shields.io/github/actions/workflow/status/felipefoz/wire-lint/ci.yml?branch=main&label=CI)](https://github.com/felipefoz/wire-lint/actions/workflows/ci.yml)
 ![Language: Rust](https://img.shields.io/badge/language-Rust-orange)
@@ -6,51 +6,51 @@
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-![WireLint: LabVIEW static analysis](docs/assets/wirelint-hero.svg)
+![LVLint: LabVIEW static analysis](docs/assets/lvlint-hero.svg)
 
 Static Analysis for LabVIEW.
 
-WireLint aims to provide an independent static-analysis tool for LabVIEW files, similar in purpose to NI's VI Analyzer. It is not affiliated with, endorsed by, or sponsored by National Instruments (NI). LabVIEW is a trademark of NI.
+LVLint aims to provide an independent static-analysis tool for LabVIEW files, similar in purpose to NI's VI Analyzer. It is not affiliated with, endorsed by, or sponsored by National Instruments (NI). LabVIEW is a trademark of NI.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and contribution guidelines.
 
-WireLint is licensed under the MIT License. See [LICENSE](LICENSE).
+LVLint is licensed under the MIT License. See [LICENSE](LICENSE).
 
 ## Quick start
 
 Install a package from [GitHub Releases](docs/user-guide/installation.md), or
-run from a repository checkout with `cargo run --` in place of `wirelint`.
+run from a repository checkout with `cargo run --` in place of `lvlint`.
 LabVIEW is not required; files are read without launching it or modifying them.
 
 Run the quality and source-control hygiene rules, or the security review rules:
 
 ```text
-wirelint lint path/to/project
-wirelint security path/to/project
+lvlint lint path/to/project
+lvlint security path/to/project
 ```
 
 Show individual findings, and fail on warnings as well as errors:
 
 ```text
-wirelint lint path/to/project --verbose --fail-on warning
+lvlint lint path/to/project --verbose --fail-on warning
 ```
 
 Create, check, and use a configuration file:
 
 ```text
-wirelint config init checks.yaml
-wirelint config check checks.yaml
-wirelint lint path/to/project --config checks.yaml
+lvlint config init checks.yaml
+lvlint config check checks.yaml
+lvlint lint path/to/project --config checks.yaml
 ```
 
 Write a CI report:
 
 ```text
-wirelint lint . --format sarif --output wirelint.sarif
-wirelint security . --format gitlab-sast --output gl-sast-report.json
+lvlint lint . --format sarif --output lvlint.sarif
+lvlint security . --format gitlab-sast --output gl-sast-report.json
 ```
 
-WireLint scans `.vi`, `.vit`, `.vim`, `.ctl`, `.lvproj`, `.lvclass`, and
+LVLint scans `.vi`, `.vit`, `.vim`, `.ctl`, `.lvproj`, `.lvclass`, and
 `.lvlib` files. Exit status `0` means success, `1` means findings reached the
 `--fail-on` threshold (default `error`), and `2` means a configuration, I/O, or
 analysis error. See the [CLI guide](docs/user-guide/cli.md) for every option.
@@ -70,18 +70,18 @@ Start with the guides under `docs/user-guide/`:
 
 Reference material:
 
-- [Configuration template](docs/wirelint.example.yaml): every rule with its defaults
+- [Configuration template](docs/lvlint.example.yaml): every rule with its defaults
 - [Decision records](docs/decisions/): why behavior was chosen
 - [Project roadmap](docs/roadmap.md): deferred features
 - [Changelog](CHANGELOG.md)
 
 ## How it works
 
-WireLint reads each LabVIEW file once into shared facts, then runs the enabled
+LVLint reads each LabVIEW file once into shared facts, then runs the enabled
 rules against those facts, sequentially in sorted path order. The `lint` and
 `security` commands use separate rule registries and separate sections of one
 shared YAML configuration. A rule can be skipped for a file, or for a single
-object, with a `#wirelint-ignore <rule-id>` free label on a block diagram (or a
+object, with a `#lvlint-ignore <rule-id>` free label on a block diagram (or a
 line in an XML file's description); see the
 [ignore directives](docs/user-guide/quality-rules.md#skipping-a-rule-with-a-bookmark).
 Findings are review signals, and security findings are not confirmation of an

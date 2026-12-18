@@ -79,18 +79,18 @@ pub fn render(
                 "version": "15.2.5",
                 "scan": {
                     "analyzer": {
-                        "id": "wirelint",
-                        "name": "WireLint",
+                        "id": "lvlint",
+                        "name": "LVLint",
                         "url": "https://github.com/felipefoz/wire-lint",
                         "version": env!("CARGO_PKG_VERSION"),
-                        "vendor": { "name": "WireLint" }
+                        "vendor": { "name": "LVLint" }
                     },
                     "scanner": {
-                        "id": "wirelint-sast",
-                        "name": "WireLint SAST",
+                        "id": "lvlint-sast",
+                        "name": "LVLint SAST",
                         "url": "https://github.com/felipefoz/wire-lint",
                         "version": env!("CARGO_PKG_VERSION"),
-                        "vendor": { "name": "WireLint" }
+                        "vendor": { "name": "LVLint" }
                     },
                     "start_time": gitlab_timestamp(times.started_at)?,
                     "end_time": gitlab_timestamp(times.finished_at)?,
@@ -134,7 +134,7 @@ pub fn render(
                 "version": "2.1.0",
                 "runs": [{
                     "tool": { "driver": {
-                        "name": "WireLint",
+                        "name": "LVLint",
                         "version": env!("CARGO_PKG_VERSION"),
                         "informationUri": "https://github.com/felipefoz/wire-lint",
                         "rules": rules
@@ -241,7 +241,7 @@ fn gitlab_sast_finding(
     let rule = rules.iter().find(|rule| rule.id() == finding.rule);
     let name = rule.map(|rule| rule.description()).unwrap_or(finding.rule);
     let mut identifiers = vec![json!({
-        "type": "wirelint_rule",
+        "type": "lvlint_rule",
         "name": finding.rule,
         "value": finding.rule
     })];
@@ -290,7 +290,7 @@ fn sarif_finding(finding: &Finding, path: &str, fingerprint: &str) -> Value {
         "level": sarif_severity(finding.severity),
         "message": { "text": finding.message },
         "locations": [sarif_location(path)],
-        "partialFingerprints": { "wirelintFileRule/v1": fingerprint }
+        "partialFingerprints": { "lvlintFileRule/v1": fingerprint }
     })
 }
 
@@ -369,7 +369,7 @@ mod tests {
         assert_eq!(
             original,
             value(&report, Format::Sarif, BUILT_INS)["runs"][0]["results"][0]["partialFingerprints"]
-                ["wirelintFileRule/v1"]
+                ["lvlintFileRule/v1"]
         );
         report.findings[0].path = PathBuf::from("other.vi");
         assert_ne!(
@@ -400,8 +400,8 @@ mod tests {
         assert_eq!(json["version"], "15.2.5");
         assert_eq!(json["scan"]["type"], "sast");
         assert_eq!(json["scan"]["status"], "success");
-        assert_eq!(json["scan"]["analyzer"]["id"], "wirelint");
-        assert_eq!(json["scan"]["scanner"]["id"], "wirelint-sast");
+        assert_eq!(json["scan"]["analyzer"]["id"], "lvlint");
+        assert_eq!(json["scan"]["scanner"]["id"], "lvlint-sast");
         assert_eq!(json["scan"]["start_time"], "1970-01-01T00:00:00");
         assert_eq!(json["scan"]["end_time"], "1970-01-01T00:00:01");
         let vulnerability = &json["vulnerabilities"][0];
@@ -420,7 +420,7 @@ mod tests {
             vulnerability["identifiers"],
             json!([
                 {
-                    "type": "wirelint_rule",
+                    "type": "lvlint_rule",
                     "name": "hardcoded-secret-default",
                     "value": "hardcoded-secret-default"
                 },
@@ -487,7 +487,7 @@ mod tests {
             let json = value(&report, Format::Sarif, BUILT_INS);
             assert_eq!(json["version"], "2.1.0");
             let run = &json["runs"][0];
-            assert_eq!(run["tool"]["driver"]["name"], "WireLint");
+            assert_eq!(run["tool"]["driver"]["name"], "LVLint");
             for rule in BUILT_INS {
                 assert!(
                     run["tool"]["driver"]["rules"]

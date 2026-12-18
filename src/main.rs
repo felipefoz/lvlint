@@ -1,4 +1,4 @@
-//! WireLint process entry point.
+//! LVLint process entry point.
 
 use clap::Parser;
 use std::io;
@@ -26,7 +26,7 @@ fn main() -> ExitCode {
     ) {
         Ok(status) => ExitCode::from(status),
         Err(error) => {
-            eprintln!("wirelint: {error}");
+            eprintln!("lvlint: {error}");
             ExitCode::from(2)
         }
     }

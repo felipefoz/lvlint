@@ -1,6 +1,6 @@
 # CLI: scanning folders
 
-Build and run WireLint from the repository:
+Build and run LVLint from the repository:
 
 ```text
 cargo run -- lint path/to/labview/project
@@ -9,7 +9,7 @@ cargo run -- lint path/to/labview/project
 Or, after building or installing the executable:
 
 ```text
-wirelint lint path/to/labview/project
+lvlint lint path/to/labview/project
 ```
 
 The lint command recursively searches the specified folder and runs enabled
@@ -32,18 +32,18 @@ The candidate extensions are:
 are skipped. Discovery uses extensions; the format readers then inspect file
 contents for analysis.
 YAML `exclude-folders` entries prune matching directories at any depth before
-traversal. The [configuration template](../wirelint.example.yaml) excludes
+traversal. The [configuration template](../lvlint.example.yaml) excludes
 `.git` and `.lv-venv`; load it with `--config` to apply those exclusions.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `wirelint lint <FOLDER>` | Run quality and hygiene rules ([reference](quality-rules.md)) |
-| `wirelint security <FOLDER>` | Run security rules ([reference](sast-rules.md)); `sast` is an alias |
-| `wirelint config check <FILE>` | Validate a configuration without scanning |
-| `wirelint config init <FILE>` | Write the full example configuration to a new file |
-| `wirelint config show [FILE]` | Print the effective configuration as YAML |
+| `lvlint lint <FOLDER>` | Run quality and hygiene rules ([reference](quality-rules.md)) |
+| `lvlint security <FOLDER>` | Run security rules ([reference](sast-rules.md)); `sast` is an alias |
+| `lvlint config check <FILE>` | Validate a configuration without scanning |
+| `lvlint config init <FILE>` | Write the full example configuration to a new file |
+| `lvlint config show [FILE]` | Print the effective configuration as YAML |
 
 ## Scan options
 
@@ -61,12 +61,12 @@ authoritative text.
 ## Rules and configuration
 
 ```text
-wirelint config check checks.yaml
-wirelint config init checks.yaml
-wirelint config show [checks.yaml]
-wirelint lint path/to/project --config checks.yaml
-wirelint lint path/to/project --fail-on warning
-wirelint security path/to/project --config checks.yaml
+lvlint config check checks.yaml
+lvlint config init checks.yaml
+lvlint config show [checks.yaml]
+lvlint lint path/to/project --config checks.yaml
+lvlint lint path/to/project --fail-on warning
+lvlint security path/to/project --config checks.yaml
 ```
 
 `config check` validates the YAML schema, shared settings, and rule categories
@@ -91,7 +91,7 @@ Security findings indicate content that needs review, not confirmed
 exploitable vulnerabilities. Unsupported input paths in security rules are
 analysis errors, not passing checks.
 
-Without `--config`, WireLint uses built-in defaults; no YAML file is required.
+Without `--config`, LVLint uses built-in defaults; no YAML file is required.
 All rules are enabled, the failure threshold is `error`, and no folders are
 excluded. `--config <FILE>` loads an explicit YAML file; there is no automatic
 discovery.
@@ -108,7 +108,7 @@ The scan options can be combined in one invocation. This example loads
 and writes a GitLab code quality report:
 
 ```text
-wirelint lint . --config checks.yaml --fail-on warning --verbose --format gitlab-code-quality --output gl-code-quality-report.json
+lvlint lint . --config checks.yaml --fail-on warning --verbose --format gitlab-code-quality --output gl-code-quality-report.json
 ```
 
 `--format` and `--output` must be used together. See [CI report files](#ci-report-files)
@@ -139,7 +139,7 @@ Use `--verbose` (or `-v`) to include individual findings before the same
 summary:
 
 ```text
-wirelint lint path/to/project --verbose
+lvlint lint path/to/project --verbose
 ```
 
 Individual findings and analysis errors include their relative file paths,
@@ -180,9 +180,9 @@ not analysis errors.
 ## CI report files
 
 ```text
-wirelint lint . --format gitlab-code-quality --output gl-code-quality-report.json
-wirelint security . --format gitlab-sast --output gl-sast-report.json
-wirelint lint . --format sarif --output wirelint.sarif
+lvlint lint . --format gitlab-code-quality --output gl-code-quality-report.json
+lvlint security . --format gitlab-sast --output gl-sast-report.json
+lvlint lint . --format sarif --output lvlint.sarif
 ```
 
 `--format` and `--output` must be supplied together. Each invocation writes one
@@ -211,7 +211,7 @@ diagram position. GitLab SAST and SARIF use file-only locations without a
 line/region. None of these formats provides diagram navigation; inline PR/MR
 annotations may not appear for binary files.
 
-| WireLint severity | GitLab Code Quality | GitLab SAST | SARIF |
+| LVLint severity | GitLab Code Quality | GitLab SAST | SARIF |
 | --- | --- | --- | --- |
 | `info` | `info` | `Info` | `note` |
 | `warning` | `minor` | `Medium` | `warning` |
@@ -239,5 +239,5 @@ See [CI integration](ci-reports.md) for GitLab and GitHub upload examples.
 
 See the [project roadmap](../roadmap.md) for features explicitly deferred in
 the decision records.
-Use `wirelint --help`, `wirelint lint --help`, and `wirelint security --help`
+Use `lvlint --help`, `lvlint lint --help`, and `lvlint security --help`
 for CLI help.

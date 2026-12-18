@@ -1,12 +1,12 @@
 # CI code quality reports
 
-WireLint exports GitLab Code Quality JSON, GitLab SAST reports, and SARIF
+LVLint exports GitLab Code Quality JSON, GitLab SAST reports, and SARIF
 2.1.0 for GitHub code scanning. Run it from the checkout root and scan `.` so
 reported paths match repository paths. See the
 [CLI guide](cli.md#ci-report-files) for locations, severity mapping,
 fingerprints, and error behavior.
 
-These examples assume `wirelint` is already built or installed on the runner.
+These examples assume `lvlint` is already built or installed on the runner.
 They do not require LabVIEW. Choose `--fail-on warning` to fail on warnings
 as well as errors; the default threshold is `error`.
 
@@ -16,7 +16,7 @@ as well as errors; the default threshold is `error`.
 | --- | --- | --- | --- | --- |
 | GitLab Code Quality | `lint` | `gitlab-code-quality` | `gl-code-quality-report.json` | `artifacts:reports:codequality` |
 | GitLab SAST | `security` | `gitlab-sast` | `gl-sast-report.json` | `artifacts:reports:sast` |
-| GitHub code scanning | `lint` or `security` | `sarif` | `wirelint.sarif` | `github/codeql-action/upload-sarif` |
+| GitHub code scanning | `lint` or `security` | `sarif` | `lvlint.sarif` | `github/codeql-action/upload-sarif` |
 
 Analysis errors are recorded by GitLab SAST and SARIF reports but not by GitLab
 Code Quality, so always check the process status.
@@ -26,9 +26,9 @@ Code Quality, so always check the process status.
 Add a job to your pipeline:
 
 ```yaml
-wirelint:
+lvlint:
   script:
-    - wirelint lint . --format gitlab-code-quality --output gl-code-quality-report.json --fail-on warning
+    - lvlint lint . --format gitlab-code-quality --output gl-code-quality-report.json --fail-on warning
   artifacts:
     when: always
     reports:
@@ -42,7 +42,7 @@ allow status `2` to pass silently: GitLab reports contain findings only, not
 analysis errors. Run the job on the target branch too so merge requests can
 compare findings against a baseline.
 
-GitLab requires line numbers. WireLint uses line 1 as a file-level placeholder;
+GitLab requires line numbers. LVLint uses line 1 as a file-level placeholder;
 it does not identify a location inside a LabVIEW diagram.
 
 ## GitLab SAST
@@ -51,9 +51,9 @@ Use the separate security-analysis command and declare the generated file as
 a SAST artifact:
 
 ```yaml
-wirelint_sast:
+lvlint_sast:
   script:
-    - wirelint security . --format gitlab-sast --output gl-sast-report.json
+    - lvlint security . --format gitlab-sast --output gl-sast-report.json
   artifacts:
     when: always
     reports:
@@ -66,13 +66,13 @@ By default, warning findings do not fail the job, so the report can be
 ingested while still surfacing findings. If the job fails, GitLab may retain
 the artifact without ingesting it as a security report. Analysis errors are
 recorded as fatal scan messages; they also produce process status `2`.
-Vulnerability locations identify files only because WireLint does not parse
+Vulnerability locations identify files only because LVLint does not parse
 LabVIEW diagram source lines. CWE identifiers are included for rules that map
 to a CWE.
 
 ## GitHub
 
-Add these steps to a job after checkout and WireLint installation:
+Add these steps to a job after checkout and LVLint installation:
 
 ```yaml
 permissions:
@@ -80,17 +80,17 @@ permissions:
   security-events: write
 
 steps:
-  # Checkout and install/build WireLint before these steps.
-  - name: Run WireLint
-    id: wirelint
-    run: wirelint lint . --format sarif --output wirelint.sarif --fail-on warning
+  # Checkout and install/build LVLint before these steps.
+  - name: Run LVLint
+    id: lvlint
+    run: lvlint lint . --format sarif --output lvlint.sarif --fail-on warning
 
-  - name: Upload WireLint SARIF
-    if: ${{ !cancelled() && steps.wirelint.outcome != 'skipped' && hashFiles('wirelint.sarif') != '' }}
+  - name: Upload LVLint SARIF
+    if: ${{ !cancelled() && steps.lvlint.outcome != 'skipped' && hashFiles('lvlint.sarif') != '' }}
     uses: github/codeql-action/upload-sarif@v4
     with:
-      sarif_file: wirelint.sarif
-      category: wirelint
+      sarif_file: lvlint.sarif
+      category: lvlint
 ```
 
 The upload runs even when the scan fails, provided a report exists. The failed

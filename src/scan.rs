@@ -112,7 +112,7 @@ mod tests {
             loop {
                 let id = NEXT_DIRECTORY_ID.fetch_add(1, Ordering::Relaxed);
                 let path = std::env::temp_dir()
-                    .join(format!("wirelint-scan-test-{}-{id}", std::process::id()));
+                    .join(format!("lvlint-scan-test-{}-{id}", std::process::id()));
                 match fs::create_dir(&path) {
                     Ok(()) => return Ok(Self(path)),
                     Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,

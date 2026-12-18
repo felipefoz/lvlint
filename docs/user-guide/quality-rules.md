@@ -1,10 +1,10 @@
 # Quality and hygiene rules
 
-WireLint calls its static-analysis tests **rules**, to distinguish them from
-the Rust tests that verify WireLint itself. This guide documents their stable
+LVLint calls its static-analysis tests **rules**, to distinguish them from
+the Rust tests that verify LVLint itself. This guide documents their stable
 IDs, defaults, and behavior.
 
-These quality and source-control hygiene rules run with `wirelint lint`. All
+These quality and source-control hygiene rules run with `lvlint lint`. All
 are enabled by default and have a stable ID, default severity, and shared
 `enabled` and `severity` configuration options. See
 [configuration](configuration.md) for YAML examples and exit thresholds.
@@ -49,7 +49,7 @@ changing a rule:
 
 ## Execution order
 
-WireLint reads discovered files sequentially in sorted path order, parsing each
+LVLint reads discovered files sequentially in sorted path order, parsing each
 once into shared facts. It then runs enabled rules in file path order and
 built-in registry order:
 
@@ -63,7 +63,7 @@ File B: Rule 1 -> Rule 2 -> ...
 Rules reuse the shared facts without rereading files. The `orphaned-vi` rule
 also compares facts across the scan before rules run. Neither files nor rules
 run in parallel. A finding does not stop other rules or files. If reading or
-parsing fails, WireLint records an analysis error and skips rules for that
+parsing fails, LVLint records an analysis error and skips rules for that
 file; the remaining files are still analyzed.
 
 If all rules are disabled, discovery still runs, but file contents are not
@@ -74,8 +74,11 @@ read or parsed. Findings and errors are reported after analysis finishes.
 Add a free label to a VI's block diagram containing exactly:
 
 ```text
-#wirelint-ignore file-description
+#lvlint-ignore file-description
 ```
+
+`#wirelint-ignore` remains recognized for existing saved diagrams. Use
+`#lvlint-ignore` in new labels.
 
 Replace `file-description` with any built-in rule ID. Matching is
 case-sensitive; the directive consists of two whitespace-separated tokens.
@@ -98,7 +101,7 @@ skipped, so a directive does not suppress format or I/O errors.
 For `path-usage`, `hardcoded-secret-default`, `system-exec-command-input`,
 `http-control-url`, `http-plaintext-url`, and `http-server-verification`,
 use the same directive in a free label and attach its LabVIEW comment arrow to
-the object being exempted. WireLint resolves the saved attachment reference,
+the object being exempted. LVLint resolves the saved attachment reference,
 not the label's position, name, or visual proximity.
 
 - Paths: point at the scalar constant or front-panel path control. A diagram
@@ -134,8 +137,8 @@ line in the file's native description:
 ```text
 Shared instrument drivers.
 
-#wirelint-ignore separate-compiled-code
-#wirelint-ignore saved-version
+#lvlint-ignore separate-compiled-code
+#lvlint-ignore saved-version
 ```
 
 Projects use `NI.Project.Description`; libraries and classes use
@@ -179,7 +182,7 @@ absence of a compiled-code resource.
 
 Each discovered file is checked independently. Project, library, and class
 properties control separation for new items; enabling them does not prove that
-existing members have separation enabled. WireLint does not inherit these
+existing members have separation enabled. LVLint does not inherit these
 values, follow member references outside the scanned folder, or modify files.
 
 ### Configuration
@@ -377,7 +380,7 @@ Use `--verbose` to show findings:
 Example.vi: warning [debugging-status]: Debugging is enabled. Disable Allow debugging in VI Properties > Execution.
 ```
 
-WireLint does not change the VI's settings.
+LVLint does not change the VI's settings.
 
 ## `no-breakpoints`
 
@@ -433,7 +436,7 @@ offset 8. The big-endian `viType` field at LVSR payload offset 34 identifies
 global (`4`) and polymorphic (`11`) VIs. Other VI types retain the flag check.
 This is the saved **Enable automatic error handling** setting in VI
 Properties > Execution. Disable that setting in LabVIEW and save the VI to
-resolve a finding. WireLint does not change the setting.
+resolve a finding. LVLint does not change the setting.
 
 ```yaml
 lint:
@@ -494,7 +497,7 @@ to VI and VI-template files (`.vi`, `.vit`, `.vim`), not controls.
 | Applies to | `.vi`, `.vit`, `.vim` |
 | Rule-specific options | None |
 
-WireLint reads the VI's `VILB` entry in its `LIvi` linker table and compares its
+LVLint reads the VI's `VILB` entry in its `LIvi` linker table and compares its
 relative `PTH0` owner path with the `.lvlib` files discovered in the same scan.
 Owner paths are relative to the VI file, with each empty `PTH0` component
 moving up one level. It then checks the library's `Item Type="VI"` URLs,
@@ -521,7 +524,7 @@ orphan-vi.vi: error [orphaned-vi]: This VI points to a library that does not lis
 ```
 
 Add the VI to its owning library in LabVIEW, or remove/fix the stale library
-link. WireLint does not modify either file.
+link. LVLint does not modify either file.
 
 ## `class-mutation-history`
 
@@ -547,7 +550,7 @@ lint:
 
 Nonempty text or child elements in the property produce a finding. An absent,
 empty, or whitespace-only value passes. Nested properties and properties with
-a different type are ignored. WireLint does not validate the history data or
+a different type are ignored. LVLint does not validate the history data or
 modify the class file.
 
 Use `--verbose` to show findings:
@@ -606,7 +609,7 @@ version-b block diagram heap (`BDHb`). Bit 26 (`0x04000000`) of its 32-bit
 style; other bits are unrelated to this rule. The reader reuses the same
 bounded `BDHb` heap walk as [bookmark directives](#skipping-a-rule-with-a-bookmark);
 the same format limitations apply, including the 64 MiB heap size bound and
-support for only the compressed version-b format. WireLint does not change
+support for only the compressed version-b format. LVLint does not change
 any terminal's display style.
 
 ## `connector-pane-pattern`
@@ -693,7 +696,7 @@ code outside the 36 known patterns are each an analysis error, but only while
 descriptor identifies a VI without a connector pane. See
 [decision 0034](../decisions/0034-pane-less-vi-descriptors.md) and
 [decision 0024](../decisions/0024-connector-pane-pattern-rule.md) for the
-format research. WireLint does not change the VI's connector pane.
+format research. LVLint does not change the VI's connector pane.
 
 ## `path-usage`
 

@@ -17,7 +17,7 @@ impl TestDirectory {
         loop {
             let id = NEXT_DIRECTORY_ID.fetch_add(1, Ordering::Relaxed);
             let path =
-                std::env::temp_dir().join(format!("wirelint-cli-test-{}-{id}", std::process::id()));
+                std::env::temp_dir().join(format!("lvlint-cli-test-{}-{id}", std::process::id()));
             match fs::create_dir(&path) {
                 Ok(()) => return Self(path),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -33,7 +33,7 @@ impl TestDirectory {
     }
 
     fn scan(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .arg("lint")
             .arg(&self.0)
             .args(args)
@@ -42,7 +42,7 @@ impl TestDirectory {
     }
 
     fn configured_scan(&self, config: &Path, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .arg("lint")
             .arg(&self.0)
             .arg("--config")
@@ -221,7 +221,7 @@ fn path_usage_checks_saved_values_and_configured_targets() {
         .join("quality")
         .join("path-usage");
     let run = |config: Option<&Path>| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_wirelint"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_lvlint"));
         command
             .arg("lint")
             .arg(&fixtures)
@@ -348,7 +348,7 @@ fn ignore_value_heap(
         3,
         1,
         None,
-        format!("#wirelint-ignore {rule}").as_bytes(),
+        format!("#lvlint-ignore {rule}").as_bytes(),
     );
     heap_node(&mut heap, 270, 2, None, &[]);
     heap_object(&mut heap, 619, 1, None, Some(92), &[]);
@@ -425,7 +425,7 @@ fn linked_bookmarks_filter_only_the_referenced_value_before_aggregation() {
                     Some(&linked_ignore_heap(rule, class, data, target)),
                 ),
             );
-            let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+            let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
                 .arg(command)
                 .arg(&directory.0)
                 .args(["--verbose", "--fail-on", "warning"])
@@ -459,7 +459,7 @@ fn linked_bookmarks_filter_only_the_referenced_value_before_aggregation() {
                 assert!(finding.is_none(), "{stdout}");
                 assert!(
                     stdout.contains(&format!(
-                        "linked.vi: skipped [{rule}] (#wirelint-ignore directive)"
+                        "linked.vi: skipped [{rule}] (#lvlint-ignore directive)"
                     )),
                     "{stdout}"
                 );
@@ -595,7 +595,7 @@ fn saved_arrow_fixtures_leave_the_second_offending_object_visible() {
             .join(rule)
             .join(file);
         directory.write("linked.vi", fs::read(fixture).unwrap());
-        let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .arg(command)
             .arg(&directory.0)
             .args(["--verbose", "--fail-on", "warning"])
@@ -708,7 +708,7 @@ fn terminal_style_defaults_to_requiring_data_type_style_and_honors_configuration
 fn bookmark_skips_only_the_named_enabled_rule_and_is_always_reported() {
     let directory = TestDirectory::new();
     // Diagram -> zPlaneList -> free label -> text record -> text.
-    let text = b"#wirelint-ignore file-description";
+    let text = b"#lvlint-ignore file-description";
     let mut heap = vec![
         0x10,
         0x18,
@@ -790,16 +790,16 @@ fn xml_description_directives_skip_only_owner_rules_in_both_output_modes() {
         };
         directory.write(&format!("suppressed.{extension}"), format!(
             r#"<{root} LVVersion="19008000">{mutation_history}<Property Name="{property}" Type="Str">Shared drivers.
-#wirelint-ignore saved-version
-  #wirelint-ignore separate-compiled-code
-#wirelint-ignore saved-version
-#wirelint-ignore unknown-rule
+#lvlint-ignore saved-version
+  #lvlint-ignore separate-compiled-code
+#lvlint-ignore saved-version
+#lvlint-ignore unknown-rule
 </Property></{root}>"#,
         ));
     }
     directory.write("ordinary.lvproj", r#"<Project LVVersion="20008000">
         <Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-        <Item><Property Name="NI.Project.Description" Type="Str">#wirelint-ignore file-description</Property></Item>
+        <Item><Property Name="NI.Project.Description" Type="Str">#lvlint-ignore file-description</Property></Item>
     </Project>"#);
     for verbose in [false, true] {
         let destination = directory.0.join("report.json");
@@ -861,7 +861,7 @@ fn xml_directives_alone_do_not_satisfy_file_description_or_hide_analysis_errors(
             format!(
                 r#"<{root} LVVersion="19008000">{mutation_history}
                 <Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-                <Property Name="{property}" Type="Str">#wirelint-ignore saved-version</Property>
+                <Property Name="{property}" Type="Str">#lvlint-ignore saved-version</Property>
             </{root}>"#,
             ),
         );
@@ -880,7 +880,7 @@ fn xml_directives_alone_do_not_satisfy_file_description_or_hide_analysis_errors(
         "explicit.lvproj",
         r#"<Project LVVersion="20008000">
         <Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-        <Property Name="NI.Project.Description" Type="Str">#wirelint-ignore file-description</Property>
+        <Property Name="NI.Project.Description" Type="Str">#lvlint-ignore file-description</Property>
     </Project>"#,
     );
     let output = directory.scan(&["--fail-on", "warning"]);
@@ -899,7 +899,7 @@ fn xml_directives_alone_do_not_satisfy_file_description_or_hide_analysis_errors(
     directory.write(
         "broken.lvproj",
         r#"<Project>
-        <Property Name="NI.Project.Description" Type="Str">#wirelint-ignore saved-version</Property>
+        <Property Name="NI.Project.Description" Type="Str">#lvlint-ignore saved-version</Property>
     </Project>"#,
     );
     let output = directory.scan(&["--fail-on", "none"]);
@@ -1139,7 +1139,7 @@ fn automatic_error_handling_skips_global_and_polymorphic_fixtures() {
         .join("fixtures")
         .join("quality")
         .join("auto-error-handling");
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("lint")
         .arg(&fixtures)
         .arg("--verbose")
@@ -1652,7 +1652,7 @@ fn owner_fixtures_are_read_without_labview() {
         .join("quality")
         .join("support");
     for folder in ["class-neutral", "control-neutral"] {
-        let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .arg("lint")
             .arg(fixtures.join(folder))
             .output()
@@ -1670,7 +1670,7 @@ fn example_fixtures_cover_bookmarks_and_terminal_styles() {
         .join("tests")
         .join("fixtures")
         .join("quality");
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("lint")
         .arg(&fixtures)
         .arg("--verbose")
@@ -1782,7 +1782,7 @@ fn template_excludes_git_and_labview_environments_before_analysis() {
 
     let template = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("docs")
-        .join("wirelint.example.yaml");
+        .join("lvlint.example.yaml");
     let output = directory.configured_scan(&template, &["--verbose"]);
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert_eq!(output.status.code(), Some(0), "{stdout}");
@@ -1842,8 +1842,8 @@ fn invalid_or_missing_configuration_fails_before_scanning() {
 fn config_check_validates_without_scanning_and_rejects_bad_categories() {
     let directory = TestDirectory::new();
     directory.write("broken.vi", b"not a LabVIEW file");
-    let config = directory.write("checks.yaml", include_str!("../docs/wirelint.example.yaml"));
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let config = directory.write("checks.yaml", include_str!("../docs/lvlint.example.yaml"));
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .args(["config", "check"])
         .arg(&config)
         .output()
@@ -1860,7 +1860,7 @@ fn config_check_validates_without_scanning_and_rejects_bad_categories() {
         "misplaced.yaml",
         "security:\n  rules:\n    separate-compiled-code: {}\n",
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .args(["config", "check"])
         .arg(invalid)
         .output()
@@ -1879,7 +1879,7 @@ fn config_init_creates_example_without_overwriting() {
     let directory = TestDirectory::new();
     let path = directory.0.join("checks.yaml");
     let run = || {
-        Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .args(["config", "init"])
             .arg(&path)
             .output()
@@ -1888,14 +1888,14 @@ fn config_init_creates_example_without_overwriting() {
     assert!(run().status.success());
     assert_eq!(
         fs::read(&path).unwrap(),
-        include_bytes!("../docs/wirelint.example.yaml")
+        include_bytes!("../docs/lvlint.example.yaml")
     );
     let output = run();
     assert_eq!(output.status.code(), Some(2));
     assert!(!output.stderr.is_empty());
     assert_eq!(
         fs::read(&path).unwrap(),
-        include_bytes!("../docs/wirelint.example.yaml")
+        include_bytes!("../docs/lvlint.example.yaml")
     );
 }
 
@@ -1903,7 +1903,7 @@ fn config_init_creates_example_without_overwriting() {
 fn config_show_outputs_effective_yaml_and_validates_input() {
     let directory = TestDirectory::new();
     let show = |path: Option<&Path>| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_wirelint"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_lvlint"));
         command.args(["config", "show"]);
         if let Some(path) = path {
             command.arg(path);
@@ -1936,7 +1936,7 @@ fn config_show_outputs_effective_yaml_and_validates_input() {
         Some(true)
     );
     let defaults_file = directory.write("defaults.yaml", &output.stdout);
-    let check = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let check = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .args(["config", "check"])
         .arg(defaults_file)
         .output()
@@ -1987,7 +1987,7 @@ fn config_show_outputs_effective_yaml_and_validates_input() {
         Some("error")
     );
     let rendered = directory.write("rendered.yaml", &output.stdout);
-    let check = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let check = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .args(["config", "check"])
         .arg(rendered)
         .output()
@@ -2036,7 +2036,7 @@ fn security_and_sast_run_the_same_analysis() {
     let outputs: Vec<_> = ["security", "sast"]
         .into_iter()
         .map(|command| {
-            Command::new(env!("CARGO_BIN_EXE_wirelint"))
+            Command::new(env!("CARGO_BIN_EXE_lvlint"))
                 .arg(command)
                 .arg(&directory.0)
                 .args(["--verbose", "--fail-on", "warning"])
@@ -2068,7 +2068,7 @@ fn sast_rejects_quality_rule_configuration() {
     let scan = directory.configured_scan(&config, &[]);
     assert!(scan.status.success());
 
-    let sast = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let sast = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .arg("--config")
@@ -2080,8 +2080,8 @@ fn sast_rejects_quality_rule_configuration() {
     let error = String::from_utf8(sast.stderr).unwrap();
     assert!(error.contains("separate-compiled-code"), "{error}");
 
-    let config = directory.write("checks.yaml", include_str!("../docs/wirelint.example.yaml"));
-    let sast = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let config = directory.write("checks.yaml", include_str!("../docs/lvlint.example.yaml"));
+    let sast = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .arg("--config")
@@ -2105,7 +2105,7 @@ fn sast_rejects_quality_rule_configuration() {
         "misplaced.yaml",
         "security:\n  rules:\n    separate-compiled-code: {}\n",
     );
-    let error = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let error = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .arg("--config")
@@ -2119,7 +2119,7 @@ fn sast_rejects_quality_rule_configuration() {
 #[test]
 fn sast_reports_control_defaults_in_separated_and_embedded_vis() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sast");
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&fixtures)
         .arg("--verbose")
@@ -2184,7 +2184,7 @@ fn security_reviews_http_inputs_without_exposing_urls() {
             ],
         ),
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+        let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
             .arg("security")
             .arg(root.join(folder))
             .args(["--verbose", "--fail-on", "none"])
@@ -2215,7 +2215,7 @@ fn security_reviews_http_inputs_without_exposing_urls() {
         "security.yaml",
         "security:\n  rules:\n    http-control-url:\n      enabled: false\n    http-plaintext-url:\n      enabled: false\n",
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(root.join("http-control-url"))
         .arg("--config")
@@ -2242,7 +2242,7 @@ fn sast_reviews_only_control_influenced_system_exec_commands() {
         "rules:\n  hardcoded-secret-default:\n    enabled: false\n",
     );
     let report_path = directory.0.join("report.json");
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&fixtures)
         .arg("--config")
@@ -2322,7 +2322,7 @@ fn sast_reviews_only_control_influenced_system_exec_commands() {
         "rules:\n  hardcoded-secret-default:\n    enabled: false\n  system-exec-command-input:\n    enabled: false\n",
     )
     .unwrap();
-    let disabled = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let disabled = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&fixtures)
         .arg("--config")
@@ -2356,7 +2356,7 @@ fn sast_reports_unsupported_call_links_until_all_call_rules_are_disabled() {
     bytes[offsets[0]..offsets[0] + 4].copy_from_slice(b"ZZZZ");
     let directory = TestDirectory::new();
     directory.write("unsupported.vi", &bytes);
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .args(["--fail-on", "none"])
@@ -2375,7 +2375,7 @@ fn sast_reports_unsupported_call_links_until_all_call_rules_are_disabled() {
         + 4;
     unresolved[node_offset..node_offset + 4].copy_from_slice(&i32::MAX.to_be_bytes());
     directory.write("unsupported.vi", unresolved);
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .args(["--fail-on", "none"])
@@ -2396,7 +2396,7 @@ fn sast_reports_unsupported_call_links_until_all_call_rules_are_disabled() {
         .unwrap();
     suppressed[offset..offset + 4].copy_from_slice(b"ZZZZ");
     directory.write("unsupported.vi", suppressed);
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .output()
@@ -2410,7 +2410,7 @@ fn sast_reports_unsupported_call_links_until_all_call_rules_are_disabled() {
         "sast.yaml",
         "rules:\n  system-exec-command-input:\n    enabled: false\n",
     );
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .arg("--config")
@@ -2423,7 +2423,7 @@ fn sast_reports_unsupported_call_links_until_all_call_rules_are_disabled() {
         "rules:\n  system-exec-command-input:\n    enabled: false\n  http-control-url:\n    enabled: false\n  http-plaintext-url:\n    enabled: false\n  http-server-verification:\n    enabled: false\n",
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .arg("--config")
@@ -2443,7 +2443,7 @@ fn sast_writes_a_gitlab_security_report() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sast");
     let directory = TestDirectory::new();
     let destination = directory.0.join("gl-sast-report.json");
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&fixtures)
         .args(["--format", "gitlab-sast", "--output"])
@@ -2515,7 +2515,7 @@ fn empty_folders_have_successful_quality_and_security_summaries() {
             ]
         );
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_wirelint"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lvlint"))
         .arg("security")
         .arg(&directory.0)
         .output()

@@ -1,8 +1,8 @@
 //! Saved comment-arrow directives, independent of wire geometry and dataflow.
 //!
 //! The format crate resolves label arrows to object identities; this module
-//! decides which labels are `#wirelint-ignore` directives. An unresolved arrow
-//! never becomes a file-wide exception.
+//! recognizes current and legacy ignore directives. An unresolved arrow never
+//! becomes a file-wide exception.
 
 use super::directive_rule;
 pub use lv_file_format::{ObjectId, SourceHeap};
@@ -46,7 +46,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_wirelint_directives_are_selected_and_empty_heaps_have_none() {
+    fn current_and_legacy_directives_are_selected_and_empty_heaps_have_none() {
         assert!(parse(&[], SourceHeap::Diagram).unwrap().is_empty());
         assert!(parse(&[], SourceHeap::FrontPanel).unwrap().is_empty());
         assert!(parse(&[0xff], SourceHeap::Diagram).is_err());

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" fill="none" role="img" aria-labelledby="title description">
-  <title id="title">WireLint, static analysis for LabVIEW</title>
+  <title id="title">LVLint, static analysis for LabVIEW</title>
   <desc id="description">A stylized LabVIEW block diagram with colored wires flowing through an analysis lens into a clean check mark.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1200" y2="400" gradientUnits="userSpaceOnUse">
@@ -29,7 +29,7 @@
     <rect x="72" y="73" width="282" height="30" rx="15" fill="#55DABD" fill-opacity=".12" stroke="#55DABD" stroke-opacity=".3"/>
     <circle cx="91" cy="88" r="4" fill="#55DABD"/>
     <text x="104" y="93" fill="#8DE9D5" font-size="12" font-weight="700" letter-spacing="1.7">STATIC ANALYSIS FOR LABVIEW</text>
-    <text x="70" y="175" fill="#F4F7FF" font-size="66" font-weight="750" letter-spacing="-2.5">Wire<tspan fill="url(#accent)">Lint</tspan></text>
+    <text x="70" y="175" fill="#F4F7FF" font-size="66" font-weight="750" letter-spacing="-2.5">LV<tspan fill="url(#accent)">Lint</tspan></text>
     <text x="74" y="216" fill="#C5D1E6" font-size="20" font-weight="450">Find diagram issues before they ship.</text>
     <path d="M74 263H114" stroke="#55DABD" stroke-width="3" stroke-linecap="round"/>
     <text x="74" y="292" fill="#8FA2C2" font-size="14">Fast, independent checks for LabVIEW files.</text>

@@ -271,7 +271,8 @@ pub fn directive_rule(text: &[u8]) -> Option<&[u8]> {
     let mut tokens = text
         .split(|byte| byte.is_ascii_whitespace())
         .filter(|part| !part.is_empty());
-    if tokens.next()? != b"#wirelint-ignore" {
+    let directive = tokens.next()?;
+    if directive != b"#lvlint-ignore" && directive != b"#wirelint-ignore" {
         return None;
     }
     let rule = tokens.next()?;
@@ -548,10 +549,10 @@ mod tests {
     #[test]
     fn xml_directives_are_standalone_owner_description_lines() {
         let xml = br#"<Project>
-            <Property Name="NI.Project.Description" Type="Str">&#35;wirelint-ignore saved-version
-                <![CDATA[#wirelint-ignore separate-compiled-code]]>
+            <Property Name="NI.Project.Description" Type="Str">&#35;lvlint-ignore saved-version
+                <![CDATA[#lvlint-ignore separate-compiled-code]]>
             </Property>
-            <Item><Property Name="NI.Project.Description" Type="Str">#wirelint-ignore file-description</Property></Item>
+            <Item><Property Name="NI.Project.Description" Type="Str">#lvlint-ignore file-description</Property></Item>
         </Project>"#;
         for read_description in [false, true] {
             let (facts, directives) =
@@ -561,15 +562,15 @@ mod tests {
             assert_eq!(
                 directives,
                 vec![
-                    b"#wirelint-ignore saved-version".to_vec(),
-                    b"#wirelint-ignore separate-compiled-code".to_vec(),
+                    b"#lvlint-ignore saved-version".to_vec(),
+                    b"#lvlint-ignore separate-compiled-code".to_vec(),
                 ]
             );
         }
         let (facts, directives) = xml::read_facts_with_members(
-            br#"<Project><Property Name="NI.Project.Description" Type="Str">Text mentioning #wirelint-ignore saved-version
-#wirelint-ignore saved-version extra
-#WireLint-ignore saved-version</Property></Project>"#,
+            br#"<Project><Property Name="NI.Project.Description" Type="Str">Text mentioning #lvlint-ignore saved-version
+#lvlint-ignore saved-version extra
+#LVLint-ignore saved-version</Property></Project>"#,
             "Project", false, true, false,
         ).unwrap();
         assert_eq!(facts.has_description, Some(true));

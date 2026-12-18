@@ -419,15 +419,16 @@ mod tests {
     #[test]
     fn matches_only_complete_rule_directives() {
         for (text, expected) in [
+            ("#lvlint-ignore file-description", true),
+            ("#lvlint-ignore\tfile-description  ", true),
+            (" #lvlint-ignore file-description", false),
+            ("#lvlint-ignore file-description-extra", false),
+            ("#lvlint-ignore file-description extra", false),
+            ("#lvlint-ignore no-breakpoints", false),
+            ("#LVLint-ignore file-description", false),
             ("#wirelint-ignore file-description", true),
-            ("#wirelint-ignore\tfile-description  ", true),
-            (" #wirelint-ignore file-description", false),
-            ("#wirelint-ignore file-description-extra", false),
-            ("#wirelint-ignore file-description extra", false),
-            ("#wirelint-ignore no-breakpoints", false),
-            ("#WireLint-ignore file-description", false),
-            ("#todo #wirelint-ignore file-description", false),
-            ("#wirelint file-description", false),
+            ("#todo #lvlint-ignore file-description", false),
+            ("#lvlint file-description", false),
         ] {
             assert_eq!(
                 suppresses(text.as_bytes(), "file-description"),

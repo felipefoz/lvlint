@@ -14,7 +14,7 @@ Verify behavior against the source and user documentation.
 
 - Add focused tests for every new feature.
 - Add one or more representative fixtures in `tests/fixtures/quality/<rule-id>/` or `tests/fixtures/sast/<rule-id>/` for every new rule, including any configuration needed to exercise it.
-- Update the rule's user documentation, `docs/wirelint.example.yaml`, and `--help` text in the same change as a new or modified rule.
+- Update the rule's user documentation, `docs/lvlint.example.yaml`, and `--help` text in the same change as a new or modified rule.
 
 ## Validation
 
@@ -45,7 +45,7 @@ Run these before committing, so a commit never needs amending for a validation f
   - Use tables for enumerable facts (file types, commands, options, defaults, formats, exit statuses) and prose for behavior and rationale.
   - Keep `configuration.md` complete: its schema, shared options, rule defaults table, and rule-specific options table must list every rule and option.
   - Do not use the legacy top-level `rules` key in examples.
-- When a rule, option, command, or report changes, update the overview table, section tables, configuration tables, `docs/wirelint.example.yaml`, and `cli.md` together, and keep documented defaults aligned with the implementation.
+- When a rule, option, command, or report changes, update the overview table, section tables, configuration tables, `docs/lvlint.example.yaml`, and `cli.md` together, and keep documented defaults aligned with the implementation.
 
 ## Decisions and commits
 

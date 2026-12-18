@@ -617,7 +617,7 @@ mod tests {
 
     #[test]
     fn example_configuration_covers_both_registries_with_their_defaults() {
-        let config = Config::parse(include_str!("../docs/wirelint.example.yaml")).unwrap();
+        let config = Config::parse(include_str!("../docs/lvlint.example.yaml")).unwrap();
         assert_eq!(config.fail_on, FailOn::default());
         for (category, rules) in [
             (RuleCategory::Lint, QUALITY_BUILT_INS),

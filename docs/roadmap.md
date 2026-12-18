@@ -10,7 +10,7 @@ For proposed shared format-crate work, see the
 
 ## CLI and configuration
 
-- **Configuration discovery:** decide whether and how WireLint should discover
+- **Configuration discovery:** decide whether and how LVLint should discover
   configuration automatically. Configuration is currently loaded only from an
   explicit `--config` path. See
   [decision 0004](decisions/0004-cli-configuration-and-reports.md) and

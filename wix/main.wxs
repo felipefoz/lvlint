@@ -60,9 +60,9 @@
 
     <Product
         Id='*'
-        Name='wirelint'
+        Name='LVLint'
         UpgradeCode='DD75C4E4-BC5F-41C5-8053-36584EA7A1B8'
-        Manufacturer='WireLint contributors'
+        Manufacturer='LVLint contributors'
         Language='1033'
         Codepage='1252'
         Version='$(var.Version)'>
@@ -70,7 +70,7 @@
         <Package Id='*'
             Keywords='Installer'
             Description='Independent static analysis for LabVIEW files'
-            Manufacturer='WireLint contributors'
+            Manufacturer='LVLint contributors'
             InstallerVersion='450'
             Languages='1033'
             Compressed='yes'
@@ -84,12 +84,12 @@
             DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
 
         <Media Id='1' Cabinet='media1.cab' EmbedCab='yes' DiskPrompt='CD-ROM #1'/>
-        <Property Id='DiskPrompt' Value='wirelint Installation'/>
+        <Property Id='DiskPrompt' Value='lvlint Installation'/>
 
         <Directory Id='TARGETDIR' Name='SourceDir'>
             <Directory Id='LocalAppDataFolder'>
-                <Directory Id='WireLintProgramsFolder' Name='Programs'>
-                    <Directory Id='APPLICATIONFOLDER' Name='wirelint'>
+                <Directory Id='LVLintProgramsFolder' Name='Programs'>
+                    <Directory Id='APPLICATIONFOLDER' Name='lvlint'>
                         <!--
                           Disabling the license sidecar file in the installer is a two step process:
 
@@ -97,19 +97,19 @@
                           2. Comment out or remove the `ComponentRef` tag with the "License" Id
                              attribute value further down in this file.
                         -->
-                        <Component Id='License' Guid='F78E596F-EDFA-4685-95E6-EC9297ADAD9A'>
+                        <Component Id='License' Guid='23E210FA-85CE-44E6-84A2-743A53690A95'>
                             <File Id='LicenseFile'
                                 DiskId='1'
                                 Source='LICENSE'/>
-                            <RegistryValue Root='HKCU' Key='Software\WireLint'
+                            <RegistryValue Root='HKCU' Key='Software\LVLint'
                                 Name='License' Type='integer' Value='1' KeyPath='yes'/>
                             <RemoveFolder Id='RemoveApplicationFolder' Directory='APPLICATIONFOLDER' On='uninstall'/>
-                            <RemoveFolder Id='RemoveProgramsFolder' Directory='WireLintProgramsFolder' On='uninstall'/>
+                            <RemoveFolder Id='RemoveProgramsFolder' Directory='LVLintProgramsFolder' On='uninstall'/>
                         </Component>
 
                         <Directory Id='Bin' Name='bin'>
-                            <Component Id='Path' Guid='F01D3E10-263B-4956-9C5E-B5DDCF9270E5'>
-                                <RegistryValue Root='HKCU' Key='Software\WireLint'
+                            <Component Id='Path' Guid='E869CE99-B46E-45EC-8A6C-4D519FC82556'>
+                                <RegistryValue Root='HKCU' Key='Software\LVLint'
                                     Name='Path' Type='integer' Value='1' KeyPath='yes'/>
                                 <Environment
                                     Id='PATH'
@@ -120,13 +120,13 @@
                                     Action='set'
                                     System='no'/>
                             </Component>
-                            <Component Id='binary0' Guid='3620624C-6212-4975-BE99-2CB2241ACCE4'>
+                            <Component Id='binary0' Guid='BFB791F0-8343-461B-85F9-15DC973041D9'>
                                 <File
                                     Id='exe0'
-                                    Name='wirelint.exe'
+                                    Name='lvlint.exe'
                                     DiskId='1'
-                                    Source='$(var.CargoTargetBinDir)\wirelint.exe'/>
-                                <RegistryValue Root='HKCU' Key='Software\WireLint'
+                                    Source='$(var.CargoTargetBinDir)\lvlint.exe'/>
+                                <RegistryValue Root='HKCU' Key='Software\LVLint'
                                     Name='Binary' Type='integer' Value='1' KeyPath='yes'/>
                                 <RemoveFolder Id='RemoveBinFolder' Directory='Bin' On='uninstall'/>
                             </Component>
