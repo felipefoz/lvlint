@@ -3,6 +3,14 @@
 - Status: Accepted
 - Date: 2026-12-10
 
+## Amendment: local output
+
+The atlas is generated locally into the Git-ignored `target/format-atlas/`
+directory. The generated page is not committed, and the atlas workflow and
+GitHub Pages deployment are removed. Contributors validate it locally using
+the commands in `lv-file-format/docs/index.md`. This avoids committing or
+publishing generated output, at the cost of automatic freshness checks.
+
 ## Context
 
 The shared format crate needs documentation that can show binary layouts,
