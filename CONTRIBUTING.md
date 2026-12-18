@@ -54,6 +54,15 @@ Use Conventional Commits for commit subjects:
 
 For example: `feat(parser): add VI resource parsing`.
 
+When a commit relates to an issue, add a `Refs: #<number>` footer so the
+generated changelog can link to it:
+
+```text
+fix(parser): handle malformed VI resources
+
+Refs: #123
+```
+
 ## Platform compatibility
 
 WireLint targets both Windows and Linux. Prefer cross-platform Rust APIs, avoid assumptions about path separators, shells, or filesystem behavior, and isolate platform-specific code when it is unavoidable. For platform-sensitive changes, test on both operating systems when possible and state which platforms were validated.

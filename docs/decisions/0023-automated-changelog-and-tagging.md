@@ -27,7 +27,9 @@ Base the configuration on git-cliff's own `keepachangelog` example
 rather than a bespoke commit-grouping scheme, and add only the one rule that
 example can't already cover: skipping the tool's own
 `chore(release): ...` changelog-update commits, so a release doesn't list
-itself as a change.
+itself as a change. Each changelog entry links to its source commit. GitHub
+issue references in commit messages are rendered as links; contributors add
+them using a `Refs: #<number>` footer.
 
 Add `.github/workflows/prepare-release.yml`, a hand-written workflow (not
 cargo-dist-generated, so it is safe to edit directly) that runs on pushes to
@@ -71,6 +73,9 @@ release workflow.
 - `CHANGELOG.md` is regenerated in full on every release; hand edits between
   releases are overwritten at the next version bump. Edit `cliff.toml`'s
   commit-grouping rules instead of editing generated entries.
+- Each generated entry includes a short linked commit hash. Issue links appear
+  when the source commit includes a `#<number>` reference, preferably in a
+  `Refs:` footer.
 - A new repository secret (`RELEASE_PAT`) exists with write access to this
   repo; it must be rotated/revoked like any other credential with push access.
 - `main` currently has no branch protection, so a direct push from this

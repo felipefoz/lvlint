@@ -23,7 +23,9 @@ body = """
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | upper_first }}
     {% for commit in commits %}
-        - {{ commit.message | split(pat="\n") | first | upper_first | trim }}\
+        - {{ commit.message | split(pat="\n") | first | upper_first | trim }} \
+          ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/commit/{{ commit.id }}){% if commit.links | length > 0 %}, \
+          {% for link in commit.links %}[{{ link.text }}]({{ link.href }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %})\
     {% endfor %}
 {% endfor %}\n
 """
@@ -68,6 +70,14 @@ commit_parsers = [
     { message = "^.*: fix", group = "Fixed" },
     { message = "^chore\\(release\\)", skip = true },
     { message = "^.*", group = "Changed" },
+]
+# Link issue references included parenthetically in commit subjects.
+commit_preprocessors = [
+    { pattern = "\\(#([0-9]+)\\)", replace = "([#${1}](https://github.com/felipefoz/wire-lint/issues/${1}))" },
+]
+# Link issue references from commit messages in each changelog entry.
+link_parsers = [
+    { pattern = "Refs: #(\\d+)", text = "#$1", href = "https://github.com/felipefoz/wire-lint/issues/$1" },
 ]
 # Prevent commits that are breaking from being excluded by commit parsers.
 filter_commits = false
