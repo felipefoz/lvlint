@@ -647,12 +647,12 @@ VI and LabVIEW version.
   attempt; it opened extra console windows and took longer than the connection
   timeout. The version directory changes with updates. The server's source is
   at `C:\git\external\labview-mcp`.
-- Reference repositories are in `.reference-repos/` (untracked). Revisions at
-  the time of writing: `pylabview` `bc31b96`, `lvpm` `911eed8`, `pylavi`
-  `55acb23`, `labview-mcp` `1debbf9` (pulled 2026-12-09; Part 3 cites the older
-  `b74355c`). Follow the
-  pull instruction in `AGENTS.md` before new research. `rea-labview-file-format`
-  cannot be pulled. Reference code and fixtures are research aids, never
+- Reference repositories are in the standalone format repository's ignored
+  `.reference-repos/` directory. Revisions at the time of writing:
+  `pylabview` `bc31b96`, `lvpm` `911eed8`, `pylavi` `55acb23`,
+  `labview-mcp` `1debbf9` (pulled 2026-12-09; Part 3 cites the older `b74355c`).
+  Follow the pull instruction in the format repository's `AGENTS.md` before
+  new research. Reference code and fixtures are research aids, never
   dependencies.
 
 ### Progress tracker
@@ -862,3 +862,10 @@ reproducible while the crate remains unpublished. WireLint's integration tests
 continue to exercise the format API against its own fixtures. The in-repository
 workspace member and its crate sources, tests, notices, generated context, and
 format atlas have been removed from WireLint.
+
+## Amendment: format-level notices (2026-12-18)
+
+The standalone crate's third-party notices are the canonical record for format
+reference sources, licenses, and parser research. WireLint's notice points to
+that record and retains only WireLint-specific provenance, including its
+connector-pane name and terminal-count table, along with its dependency summary.

@@ -31,13 +31,6 @@ Run these before committing, so a commit never needs amending for a validation f
 
 - Keep the project compatible with Windows and Linux. Follow `docs/decisions/0002-windows-linux-compatibility.md`, avoid platform-specific assumptions, and validate platform-sensitive changes on both when possible.
 
-## VI/RSRC binary-format research
-
-- For VI/RSRC binary-format work, consult the references and attribution guidance in `docs/decisions/0001-project-identity-and-format-references.md`.
-- Before researching, make sure a local clone of each reference repo exists under the untracked `.reference-repos/` folder at the project root (one subfolder per repo, e.g. `.reference-repos/pylabview`); clone any that are missing and run `git pull --ff-only` in each that already exists so research uses current upstream sources.
-- Search and read these local clones instead of fetching the same files repeatedly over the network.
-- These clones are local research aids only, never a WireLint dependency or vendored code source; attribution rules in decision 0001 still apply to anything consulted this way.
-
 ## CLI behavior
 
 - When CLI behavior changes, update its `--help` text, relevant user documentation, and tests in the same change.
