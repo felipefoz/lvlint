@@ -33,11 +33,11 @@ includes timestamps and uses platform-specific paths and filesystem ordering,
 so byte-for-byte regeneration is not stable. Review generated changes and do
 not enforce a byte-for-byte freshness check in CI.
 
-## Amendment: workspace crate (2026-12-08)
+## Amendment: standalone format crate (2026-12-18)
 
 The root run describes only the root `wirelint` package, so the format code that
-moved to `lv-file-format` (decision 0050) is absent from it. The crate gets its
-own pair, generated with `cargo llms-txt --path lv-file-format` and committed in
-`lv-file-format/`. Regenerate it when the crate's sources or `Cargo.toml`
-change. The root pair keeps listing the crate only as a dependency. A crate pair
-leaves with the crate if it moves to its own repository.
+moved to `lv-file-format` (decision 0050) is absent from it. The crate is now
+maintained in its own repository, where its generated pair is kept with its
+sources. Generate that pair in the format repository when its Rust sources,
+`Cargo.toml`, or README change. The root pair describes WireLint and lists the
+format crate as a Git dependency.

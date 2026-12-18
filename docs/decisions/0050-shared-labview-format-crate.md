@@ -843,8 +843,10 @@ confirmed when picked up.
 
 **Publication**
 
-- [ ] Decide whether lvpm adopts the crate before or after publication, then
-  move the crate to its own repository and drop `publish = false`.
+- [x] Move the crate to its own repository (2026-12-18; see the amendment
+  below).
+- [ ] Decide whether lvpm adopts the crate before publication and whether to
+  publish it; drop `publish = false` only when publication is ready.
 
 ### Open items to confirm before relying on them
 - [ ] Class-link version gates (16, 20) and the nested type-descriptor size rule:
@@ -860,3 +862,14 @@ confirmed when picked up.
 - [ ] Pylavi's container asserts (data offset 32, metadata directly after data) are
   stricter than pylabview's header chain; the strict mode should be validated
   against files pylabview accepts.
+
+## Amendment: standalone crate dependency (2026-12-18)
+
+The crate has moved to
+[its own repository](https://github.com/labview-package-manager/lv-file-format)
+as anticipated above. WireLint consumes it as a Git dependency pinned to commit
+`392c1490244cd8018283914bb8bb3b5386f22849`; the exact revision keeps builds
+reproducible while the crate remains unpublished. WireLint's integration tests
+continue to exercise the format API against its own fixtures. The in-repository
+workspace member and its crate sources, tests, notices, generated context, and
+format atlas have been removed from WireLint.

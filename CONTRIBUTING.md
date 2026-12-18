@@ -50,11 +50,10 @@ the repository root:
 ```text
 cargo install cargo-llms-txt --version 0.1.1 --locked
 cargo llms-txt
-cargo llms-txt --path lv-file-format
 ```
 
-The second command is needed only after changes under `lv-file-format/`; it
-writes that crate's own pair of files.
+The standalone format crate maintains its own generated context in its
+repository.
 
 Install the generator once; it is a development tool, not a WireLint runtime
 dependency. Review the output before committing it. Generation timestamps,
@@ -88,12 +87,13 @@ Keep changes focused and document user-visible behavior changes.
 
 ### Format atlas
 
-The crate's [interactive format documentation](lv-file-format/docs/index.md)
+The
+[format crate's interactive documentation](https://github.com/labview-package-manager/lv-file-format/blob/main/docs/index.md)
 keeps JSON definitions separate from its viewer sources and generates a
 self-contained offline HTML page. Node.js 24 or later is needed only for
-authoring; no npm dependencies are installed. Follow the
-[crate-local instructions](lv-file-format/AGENTS.md) when changing format
-code, and include related definition updates and the rebuilt page.
+authoring; no npm dependencies are installed. Follow the format repository's
+instructions when changing format code, and include related definition updates
+and the rebuilt page.
 
 ## Releases and installers
 

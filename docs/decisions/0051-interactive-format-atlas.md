@@ -8,8 +8,8 @@
 The atlas is generated locally into the Git-ignored `target/format-atlas/`
 directory. The generated page is not committed, and the atlas workflow and
 GitHub Pages deployment are removed. Contributors validate it locally using
-the commands in `lv-file-format/docs/index.md`. This avoids committing or
-publishing generated output, at the cost of automatic freshness checks.
+the commands in the format repository's `docs/index.md`. This avoids committing
+or publishing generated output, at the cost of automatic freshness checks.
 
 ## Context
 
@@ -20,8 +20,9 @@ explore. The atlas is a reference of format definitions, not a file inspector.
 
 ## Decision
 
-- Keep the atlas with the crate under `lv-file-format/docs/` so it can move
-  with the crate described in [decision 0050](0050-shared-labview-format-crate.md).
+- Keep the atlas with the crate in its repository so it can evolve with the
+  shared format implementation described in
+  [decision 0050](0050-shared-labview-format-crate.md).
 - Author format knowledge as JSON under `definitions/`, and HTML, JavaScript,
   and CSS under `web/`. Name the authored HTML `template.html` to distinguish
   it from the generated page. No extra runtime or npm dependencies are needed.

@@ -8,10 +8,6 @@ repository = "https://github.com/felipefoz/wire-lint"
 readme = "README.md"
 authors = ["WireLint contributors <felipefoz@gmail.com>"]
 
-[workspace]
-members = ["lv-file-format"]
-resolver = "3"
-
 [package.metadata.deb]
 maintainer = "WireLint contributors <felipefoz@gmail.com>"
 copyright = "2026 WireLint contributors"
@@ -35,11 +31,15 @@ eula = false
 [dependencies]
 clap = { version = "4.6.7", features = ["derive"] }
 flate2 = "1"
-lv-file-format = { path = "lv-file-format", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml_ng = "0.10"
 sha2 = "0.11"
+
+[dependencies.lv-file-format]
+git = "https://github.com/labview-package-manager/lv-file-format"
+rev = "392c1490244cd8018283914bb8bb3b5386f22849"
+default-features = false
 
 # The profile that 'dist' will build with
 [profile.dist]
@@ -48,4 +48,8 @@ lto = "thin"
 
 [dev-dependencies]
 # Real-fixture tests check the BDPW hash formulas against LabVIEW-saved files.
-lv-file-format = { path = "lv-file-format", features = ["md5"] }
+
+[dev-dependencies.lv-file-format]
+git = "https://github.com/labview-package-manager/lv-file-format"
+rev = "392c1490244cd8018283914bb8bb3b5386f22849"
+features = ["md5"]

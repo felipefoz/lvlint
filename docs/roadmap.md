@@ -6,7 +6,7 @@ implement every item; each item needs planning before work begins. Features
 resolved by later decisions are omitted.
 
 For proposed shared format-crate work, see the
-[format crate roadmap](../lv-file-format/docs/roadmap.md).
+[format crate roadmap](https://github.com/labview-package-manager/lv-file-format/blob/main/docs/roadmap.md).
 
 ## CLI and configuration
 
