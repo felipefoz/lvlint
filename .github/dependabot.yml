@@ -25,6 +25,11 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 5
+    ignore:
+      # cargo-dist 0.34.0 regenerates release.yml with checkout v6.
+      - dependency-name: "actions/checkout"
+        versions:
+          - "7.x"
     groups:
       github-actions:
         patterns:
