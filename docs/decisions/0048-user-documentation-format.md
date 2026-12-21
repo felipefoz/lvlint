@@ -3,6 +3,13 @@
 - Status: Accepted
 - Date: 2026-12-08
 
+## Amendment: format details
+
+[Decision 0054](0054-format-reference-boundary.md) keeps rule behavior,
+limitations, and analysis errors in the guides, but moves reusable saved-file
+layouts and decoding details to the shared format documentation. Interpret
+item 6 below accordingly; it does not require byte-level descriptions.
+
 ## Context
 
 [Decision 0005](0005-user-documentation.md) placed user documentation in
