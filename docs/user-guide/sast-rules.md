@@ -5,6 +5,8 @@ quality and source-control hygiene rules used by `lvlint lint`. They read
 stored facts from LabVIEW files. The System Exec and HTTP rules follow a
 limited set of local block-diagram connections.
 Findings are review signals, not confirmation of exploitability.
+For saved-file layouts and decoding details, see the
+[LabVIEW format documentation](https://github.com/labview-package-manager/lv-file-format/blob/main/docs/index.md).
 
 All security rules are enabled by default and use the shared `enabled` and
 `severity` options. Configure them under `security.rules` in the
@@ -102,9 +104,8 @@ The rule reads the default values that front-panel controls store in the VI's
 source, for VIs saved with or without separate compiled code. It uses each
 control's front-panel name when available, falling back to its type descriptor
 label. Nested values use their type descriptor labels. A control whose data type
-the reader does not support is skipped. Scalar block-diagram string constants
-with `stdString` display objects are read from the `BDHb` source heap,
-including those in nested diagrams.
+the reader does not support is skipped. Scalar block-diagram string constants with supported display objects are read
+from the source, including those in nested diagrams.
 String values inside composite diagram constants are not inspected. A string
 constant with missing or malformed saved data produces an analysis error;
 without a block-diagram source heap there are no diagram constants to inspect.
@@ -147,8 +148,8 @@ use and argument parsing on the target operating system. Prefer a fixed
 executable and allowlisted argument choices. The warning is not proof of
 an exploitable vulnerability, and constant commands are not certified safe.
 
-The rule resolves static calls through modern `LIbd/IUVI` links (saved
-LabVIEW 14.0 or newer) and reads version-b diagram source heaps. It does not
+The rule resolves supported static calls saved by LabVIEW 14.0 or newer and
+reads version-b diagram source heaps. It does not
 load the referenced NI library or execute a command. A custom VI with the
 same basename outside NI's platform library does not match.
 

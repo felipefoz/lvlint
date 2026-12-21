@@ -4,6 +4,9 @@ LVLint calls its static-analysis tests **rules**, to distinguish them from
 the Rust tests that verify LVLint itself. This guide documents their stable
 IDs, defaults, and behavior.
 
+For saved-file layouts and decoding details, see the
+[LabVIEW format documentation](https://github.com/labview-package-manager/lv-file-format/blob/main/docs/index.md).
+
 These quality and source-control hygiene rules run with `lvlint lint`. All
 are enabled by default and have a stable ID, default severity, and shared
 `enabled` and `severity` configuration options. See
@@ -16,8 +19,8 @@ For security analysis rules, see the separate
 | Rule | Default severity | Applies to | Checks |
 | --- | --- | --- | --- |
 | [`separate-compiled-code`](#separate-compiled-code) | `warning` | VI-family, `.ctl`, XML containers | Compiled code is separate from source |
-| [`file-description`](#file-description) | `warning` | VI-family, `.ctl`, XML containers | A native description is present |
 | [`saved-version`](#saved-version) | `warning` | VI-family, `.ctl`, XML containers | Saved LabVIEW release is within bounds |
+| [`file-description`](#file-description) | `warning` | VI-family, `.ctl`, XML containers | A native description is present |
 | [`debugging-status`](#debugging-status) | `warning` | VIs and templates | **Allow debugging** is not enabled |
 | [`no-breakpoints`](#no-breakpoints) | `error` | VIs and templates | No saved block diagram breakpoints |
 | [`auto-error-handling`](#auto-error-handling) | `warning` | VIs and templates | Automatic error handling is off |
@@ -45,7 +48,7 @@ changing a rule:
    rule-specific options.
 4. A YAML configuration example.
 5. A verbose finding example in a `text` block.
-6. Subsections for how the setting is read, limitations, and analysis errors.
+6. How the setting is interpreted, limitations, and analysis errors.
 
 ## Execution order
 
@@ -141,10 +144,9 @@ Shared instrument drivers.
 #lvlint-ignore saved-version
 ```
 
-Projects use `NI.Project.Description`; libraries and classes use
-`NI.Lib.Description`. Only the root owner's `Str` property applies, not nested
-item descriptions, XML comments, or other properties. Surrounding whitespace
-on each line is ignored. Prose containing a directive inline does not skip a
+Only the file owner's native description applies, not nested item
+descriptions, XML comments, or other properties. Surrounding whitespace on
+each line is ignored. Prose containing a directive inline does not skip a
 rule. Multiple directives and duplicates follow the same rules as VI bookmarks.
 
 Directive lines are excluded when checking `file-description`: a description
@@ -168,17 +170,10 @@ Keeping compiled code separate helps avoid source-control changes caused only
 by recompilation. This rule checks the stored setting, not the presence or
 absence of a compiled-code resource.
 
-### How the setting is read
+### How the setting is interpreted
 
-- **Binary VI-family files** (`.vi`, `.vit`, `.vim`, `.ctl`): locate the `LVSR`
-  save-record resource through the RSRC metadata. Read bit 10 (`0x00000400`,
-  `SourceOnly`) in the big-endian `viFlags2` word at offset 8 of the LVSR
-  payload. A clear bit means false.
-- **XML files**: read the direct child property named `NI.LV.All.SourceOnly`,
-  with `Type="Bool"`, on the document root (`Project`, `Library`, or `LVClass`).
-  `true` passes; `false` or an absent property produces a finding. Whitespace
-  around Boolean text is ignored. Nested items and comments do not supply the
-  owner's setting.
+The file's own saved setting must be enabled. For XML files, a missing setting
+also produces a finding; nested items and comments do not supply it.
 
 Each discovered file is checked independently. Project, library, and class
 properties control separation for new items; enabling them does not prove that
@@ -215,63 +210,11 @@ check. Errors are written to stderr with the file path in both output modes;
 other files are still analyzed. Analysis errors always cause exit status 2,
 even with `--fail-on none`.
 
-The initial reader supports RSRC format 3, creator `LBVW`, VI/control/template
-types `LVIN`, `LVCC`, `sVIN`, and `sVCC`, with one uncompressed `LVSR` section
-at index 0 and a save record of at least 68 bytes. Older/unknown formats,
-missing or ambiguous save records, inconsistent headers, and out-of-bounds
-records are errors. XML must be well-formed UTF-8 (a UTF-8 BOM is accepted);
-wrong root elements, duplicate owner properties, wrong property types, and
-invalid Boolean values are errors. The reader does not validate the contents
-of every unrelated RSRC resource.
-
-## `file-description`
-
-Requires a non-empty native description for each supported LabVIEW file. It
-defaults to enabled with `warning` severity and applies to `.vi`, `.vit`,
-`.vim`, `.ctl`, `.lvclass`, `.lvlib`, and `.lvproj`. Context Help is not
-required.
-
-| Setting | Value |
-| --- | --- |
-| Default enablement | Enabled |
-| Default severity | `warning` |
-| Applies to | `.vi`, `.vit`, `.vim`, `.ctl`, `.lvclass`, `.lvlib`, `.lvproj` |
-| Rule-specific options | None |
-
-```yaml
-lint:
-  rules:
-    file-description:
-      enabled: true
-      severity: warning
-```
-
-The rule reads only the description belonging to the file itself:
-
-- **VI-family files**: the first string in the `STRG` resource is the owning
-  VI's description. An absent, empty, whitespace-only, or LabVIEW nonbreaking
-  space-only description produces a finding.
-- **Projects**: the direct owner property `NI.Project.Description`, with
-  `Type="Str"`.
-- **Libraries and classes**: the direct owner property `NI.Lib.Description`,
-  with `Type="Str"`.
-
-Missing XML properties and blank or directive-only XML descriptions produce
-findings. Nested item properties do not count. Duplicate or malformed owner properties and malformed
-`STRG` records are analysis errors, not passing descriptions. Use
-`--verbose` to show findings, for example:
-
-```text
-Example.vi: warning [file-description]: Add a non-empty description to this LabVIEW file.
-```
-
-The rule checks the native description field only; it does not inspect VI
-Context Help or modify files.
-
-Binary descriptions are read from the first string in an uncompressed
-`STRG` section. The reader supports the corresponding string layouts for
-pre-4.0 and 4.0-or-newer LabVIEW files; unsupported or malformed records are
-analysis errors.
+Unsupported formats, missing or ambiguous save records, inconsistent headers,
+and out-of-bounds records are errors. XML must be well formed; wrong roots,
+duplicate owner properties, wrong property types, and invalid Boolean values
+are errors. The reader does not validate every unrelated resource. The format
+documentation describes supported container layouts.
 
 ## `saved-version`
 
@@ -323,13 +266,46 @@ Rename its configuration key to `saved-version`; existing `minimum-version`
 options keep their meaning. Findings and CI reports also use the new ID,
 so existing saved-version findings receive new report fingerprints.
 
-For VI-family files, the version word is at offset 0 in the `LVSR` save-record
-payload. For XML files, the root's `LVVersion` attribute encodes the same
-version word as hexadecimal, potentially without leading zeroes. The first
-three version digits encode the major and minor release. A missing or
-malformed version is an analysis error while this rule is enabled; disabling
-the rule skips version validation. Each file is checked independently, not
-against its owning project, library, or class.
+A missing or malformed saved version is an analysis error while this rule is
+enabled; disabling the rule skips version validation. Each file is checked
+independently, not against its owning project, library, or class.
+
+## `file-description`
+
+Requires a non-empty native description for each supported LabVIEW file. It
+defaults to enabled with `warning` severity and applies to `.vi`, `.vit`,
+`.vim`, `.ctl`, `.lvclass`, `.lvlib`, and `.lvproj`. Context Help is not
+required.
+
+| Setting | Value |
+| --- | --- |
+| Default enablement | Enabled |
+| Default severity | `warning` |
+| Applies to | `.vi`, `.vit`, `.vim`, `.ctl`, `.lvclass`, `.lvlib`, `.lvproj` |
+| Rule-specific options | None |
+
+```yaml
+lint:
+  rules:
+    file-description:
+      enabled: true
+      severity: warning
+```
+
+The rule reads only the file's own description. An absent, empty, whitespace-only,
+or LabVIEW nonbreaking space-only VI description produces a finding, as does a
+missing, blank, or directive-only XML description. Nested item descriptions do
+not count. Duplicate or malformed owner properties and malformed description
+records are analysis errors. Use `--verbose` to show findings, for example:
+
+```text
+Example.vi: warning [file-description]: Add a non-empty description to this LabVIEW file.
+```
+
+The rule checks the native description field only; it does not inspect VI
+Context Help or modify files.
+
+The format documentation describes the supported binary description layouts.
 
 ## `debugging-status`
 
@@ -363,16 +339,10 @@ rule's Boolean `enabled` option. Findings follow the usual severity and
 failure-threshold policy: default warnings do not fail a scan unless
 `--fail-on warning` is used or the rule severity is changed to `error`.
 
-The reader follows pylabview's `DebugCapable` definition: bit 9
-(`0x00000200`) of the big-endian `instrState` word at offset 24 in the
-`LVSR` payload. Other instrument-state bits do not enable debugging.
-This checks the saved flag, not whether a debugging session is active.
-
-VI and VI-template resource types (`LVIN`, `sVIN`) supply the flag. Controls
-(`LVCC`, `sVCC`) and XML projects, libraries, and classes do not have an
-applicable VI execution setting and produce no findings for this rule under
-either policy. The existing RSRC format limitations and analysis-error
-handling apply; malformed save records are not treated as debugging disabled.
+This checks the saved setting, not whether a debugging session is active.
+Controls and XML projects, libraries, and classes produce no findings under
+either policy. Unsupported formats or malformed save records are analysis
+errors, not debugging-disabled results.
 
 Use `--verbose` to show findings:
 
@@ -396,11 +366,11 @@ containers have no applicable breakpoint state and are skipped.
 | Applies to | `.vi`, `.vit`, `.vim` |
 | Rule-specific options | None |
 
-The rule reads the LVSR **Breakpoints Set** flag in the saved VI state
-(payload word at offset 24, mask `0x20000000`). It detects the saved flag, not
-individual breakpoint locations, and does not modify the VI. Remove saved
+The rule detects the saved breakpoint flag, not individual breakpoint
+locations, and does not modify the VI. Remove saved
 breakpoints in LabVIEW before committing. The rule has no specific options;
 use the common `enabled` and `severity` options to override its defaults.
+The flag's interpretation is disputed; see the format documentation.
 
 ```yaml
 lint:
@@ -431,10 +401,7 @@ Controls and XML project, library, and class files are also skipped.
 | Applies to | `.vi`, `.vit`, `.vim` |
 | Rule-specific options | None |
 
-The rule reads bit 29 (`0x20000000`) of the LVSR `viFlags2` word at payload
-offset 8. The big-endian `viType` field at LVSR payload offset 34 identifies
-global (`4`) and polymorphic (`11`) VIs. Other VI types retain the flag check.
-This is the saved **Enable automatic error handling** setting in VI
+This checks the saved **Enable automatic error handling** setting in VI
 Properties > Execution. Disable that setting in LabVIEW and save the VI to
 resolve a finding. LVLint does not change the setting.
 
@@ -465,10 +432,9 @@ does not apply to controls or XML project/library/class files.
 | Applies to | `.vi`, `.vit`, `.vim` |
 | Rule-specific options | None |
 
-The reader checks the VI's `BDPW` password-hash resource against LabVIEW's
-empty-password hash marker. It does not reveal, retain, or validate a password.
-If the resource is absent, the VI is treated as having no password. Malformed
-password metadata is an analysis error when this rule is enabled.
+The rule checks saved password metadata; it does not reveal, retain, or
+validate a password. If that metadata is absent, the VI is treated as having
+no password. Malformed metadata is an analysis error when this rule is enabled.
 
 ```yaml
 lint:
@@ -497,17 +463,12 @@ to VI and VI-template files (`.vi`, `.vit`, `.vim`), not controls.
 | Applies to | `.vi`, `.vit`, `.vim` |
 | Rule-specific options | None |
 
-LVLint reads the VI's `VILB` entry in its `LIvi` linker table and compares its
-relative `PTH0` owner path with the `.lvlib` files discovered in the same scan.
-Owner paths are relative to the VI file, with each empty `PTH0` component
-moving up one level. It then checks the library's `Item Type="VI"` URLs,
-including items nested in folders. These URLs are relative to the library
-file: `../Member.vi` names a VI beside that file. A VI is reported only when
-its referenced library is also scanned and does not list that VI. External,
+LVLint compares the VI's saved owner with libraries discovered in the same
+scan, including members nested in folders. A VI is reported only when its
+referenced library is also scanned and does not list it. External,
 absolute/token, and unscanned library paths cannot be checked and are skipped.
-VI items without a `URL` attribute have no saved file path and are skipped
-without rejecting the library or its other members. Explicitly empty URLs
-remain analysis errors; other member URL handling is unchanged.
+Library items without a saved member path are skipped; explicitly empty
+member URLs are analysis errors.
 
 ```yaml
 lint:
@@ -528,9 +489,8 @@ link. LVLint does not modify either file.
 
 ## `class-mutation-history`
 
-Warns when `.lvclass` XML contains nonempty content in the direct `Property` on
-the `LVClass` root with `Name="NI.LVClass.Geneology"` and `Type="Xml"`. The
-rule is enabled by default with `warning` severity.
+Warns when a `.lvclass` contains nonempty saved mutation history. The rule is
+enabled by default with `warning` severity.
 Projects, libraries, and VI-family files do not apply and produce no findings.
 
 | Setting | Value |
@@ -548,9 +508,9 @@ lint:
       severity: warning
 ```
 
-Nonempty text or child elements in the property produce a finding. An absent,
-empty, or whitespace-only value passes. Nested properties and properties with
-a different type are ignored. LVLint does not validate the history data or
+Nonempty text or child elements in the owner's history produce a finding. An
+absent, empty, or whitespace-only value passes. Nested properties and properties
+with a different type are ignored. LVLint does not validate the history data or
 modify the class file.
 
 Use `--verbose` to show findings:
@@ -592,8 +552,8 @@ lint:
 
 Set `preferred-style: icon` to require icon style instead. This option
 accepts only `data-type` or `icon`; it is separate from the rule's Boolean
-`enabled` option. A VI with zero or one terminal cannot have a mismatched
-terminal and always passes.
+`enabled` option. A VI with no terminals passes; even a single terminal can
+produce a finding if its style differs from the preference.
 
 Use `--verbose` to show findings:
 
@@ -601,16 +561,12 @@ Use `--verbose` to show findings:
 Example.vi: warning [terminal-style]: This VI has 2 terminal(s) not using data type display. Disable View As Icon on the block diagram for the affected controls and indicators.
 ```
 
-### How the setting is read
+### Limitations and analysis errors
 
-Each front-panel terminal is a `fPTerm` object in the VI's compressed
-version-b block diagram heap (`BDHb`). Bit 26 (`0x04000000`) of its 32-bit
-`objFlags` field is set for icon-style display and clear for data-type
-style; other bits are unrelated to this rule. The reader reuses the same
-bounded `BDHb` heap walk as [bookmark directives](#skipping-a-rule-with-a-bookmark);
-the same format limitations apply, including the 64 MiB heap size bound and
-support for only the compressed version-b format. LVLint does not change
-any terminal's display style.
+The same source-heap limitations apply as for
+[bookmark directives](#skipping-a-rule-with-a-bookmark), including the 64 MiB
+size bound. LVLint does not change any terminal's display style. The format
+documentation describes the saved representation and its evidence.
 
 ## `connector-pane-pattern`
 
@@ -683,20 +639,13 @@ name patterns in its own connector pane menu.
 | `3x2x4` | 9 | | |
 | `3x2x2x3` | 10 | | |
 
-### How the setting is read
+### Limitations and analysis errors
 
-The pattern is read from the VI's `CONP` block (a single type index into the
-VI's `VCTP` consolidated type pool) and the `Function`-type Type Descriptor
-it names: a right shift by 3 of that Type Descriptor's raw `pattern` field
-gives the pattern's position in the table above. `VCTP` is always zlib-coded,
-with the same 64 MiB size bound as the block-diagram heap reader. A missing
-or malformed `CONP`/`VCTP` chain, an unexpected Type Descriptor, or a pattern
-code outside the 36 known patterns are each an analysis error, but only while
-`allowed-patterns` is configured. A `PolyVI` (`0xF2`) or `Cluster` (`0x50`)
-descriptor identifies a VI without a connector pane. See
-[decision 0034](../decisions/0034-pane-less-vi-descriptors.md) and
-[decision 0024](../decisions/0024-connector-pane-pattern-rule.md) for the
-format research. LVLint does not change the VI's connector pane.
+Missing or malformed connector data, an unexpected descriptor, or an unknown
+pattern code is an analysis error when `allowed-patterns` is configured.
+Connector data is subject to a 64 MiB decoded-size bound. Pane-less VIs are
+skipped. LVLint does not change the connector pane. The format documentation
+describes the decoding chain and evidence.
 
 ## `path-usage`
 
@@ -738,7 +687,7 @@ Findings name the first offending object, for example:
 Example.vi: warning [path-usage]: path constant "Config": absolute path. Use a portable relative path or construct the path at runtime.
 ```
 
-This initial reader examines scalar `stdPath` objects in VI source heaps. It
+This initial reader examines scalar path objects in VI source heaps. It
 does not inspect path values inside arrays or clusters, string values converted
 to paths, or paths built at runtime. It includes saved indicator defaults.
 Malformed or unsupported path records produce an analysis error rather than
