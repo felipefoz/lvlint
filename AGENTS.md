@@ -1,35 +1,25 @@
 # Agent instructions
 
-Read the relevant `docs/` decision records before design or implementation work.
-Verify behavior against the source and user documentation.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for tests, pre-commit checks,
+platform compatibility, design decisions, and commit messages. Verify behavior
+against the source and user documentation.
 
 ## Code style and scope
 
-- Keep changes focused and follow existing Rust style.
+- Follow existing Rust style.
 - Add concise module-level documentation and function doc comments that explain purpose, contracts, relevant errors, and invariants without restating obvious code.
 - Avoid adding dependencies unless they are needed; explain why when you do.
 - Keep a module's unit tests in that same source file, in an inline `#[cfg(test)] mod tests { ... }` block, as the codebase already does throughout. Do not split tests out into a sibling `tests.rs` file or `tests/` directory next to the module they test, and do not otherwise split a file's content into a same-named sibling directory (e.g. turning `foo.rs` into `foo.rs` plus a `foo/` directory) unless the module is genuinely large enough to need submodules and that split already exists in the surrounding code.
 
 ## Rules, tests, and fixtures
 
-- Add focused tests for every new feature.
 - Add one or more representative fixtures in `tests/fixtures/quality/<rule-id>/` or `tests/fixtures/sast/<rule-id>/` for every new rule, including any configuration needed to exercise it.
 - Update the rule's user documentation, `docs/lvlint.example.yaml`, and `--help` text in the same change as a new or modified rule.
 
-## Validation
-
-Scope validation to the change. The steps below apply to changes to Rust sources, `Cargo.toml`, test fixtures, or `README.md`. A documentation-only change (`docs/`, `AGENTS.md`) needs none of them; check its links and tables instead.
-
-Run these before committing, so a commit never needs amending for a validation failure:
-
-- Run `cargo fmt --check`.
-- Run `cargo clippy --all-targets --all-features -- -D warnings` when practical.
-- Run both `cargo run -- lint tests/fixtures --verbose --fail-on none` and `cargo run -- security tests/fixtures --verbose --fail-on none`; inspect findings and ensure there are no analysis errors. Use a fixture-specific configuration when a rule requires one.
-- Run the full `cargo test` suite last. It is slow because of the CLI integration tests, so use targeted `cargo test <name>` runs while iterating and the full suite once the other checks pass.
-
 ## Platform compatibility
 
-- Keep the project compatible with Windows and Linux. Follow `docs/decisions/0002-windows-linux-compatibility.md`, avoid platform-specific assumptions, and validate platform-sensitive changes on both when possible.
+For platform-specific work, also follow
+[decision 0002](docs/decisions/0002-windows-linux-compatibility.md).
 
 ## CLI behavior
 
@@ -39,15 +29,5 @@ Run these before committing, so a commit never needs amending for a validation f
 ## User documentation
 
 - Keep user documentation in `docs/user-guide/`, separate from decision records. Keep the README focused on the overview, quick start, and links to user docs.
-- Follow the format in `docs/decisions/0048-user-documentation-format.md` for every user-guide change:
-  - Rule references (`quality-rules.md`, `sast-rules.md`) start with an overview table of all rules in built-in registry order, and rule sections follow that order.
-  - Each rule section has, in order: a one-paragraph summary; a **Setting / Value** table (default enablement, default severity, applicable file types, rule-specific options, and CWE for security rules); an **Option / Accepted values / Default** table when the rule has options; a YAML example under `lint.rules` or `security.rules`; a verbose finding example for quality rules; then how the setting is interpreted, limitations, and analysis errors. Link to the shared format documentation for layouts and decoding details.
-  - Use tables for enumerable facts (file types, commands, options, defaults, formats, exit statuses) and prose for behavior and rationale.
-  - Keep `configuration.md` complete: its schema, shared options, rule defaults table, and rule-specific options table must list every rule and option.
-  - Do not use the legacy top-level `rules` key in examples.
+- Follow [decision 0048](docs/decisions/0048-user-documentation-format.md) for every user-guide change, including the format-details amendment.
 - When a rule, option, command, or report changes, update the overview table, section tables, configuration tables, `docs/lvlint.example.yaml`, and `cli.md` together, and keep documented defaults aligned with the implementation.
-
-## Decisions and commits
-
-- Record every project, design, or architecture decision in `docs/`, including context, alternatives, and consequences.
-- Use Conventional Commits for commit subjects: `<type>[optional scope]: <summary>`.
