@@ -26,23 +26,35 @@ The bootstrapper does not install the compiler toolchain by itself. After it fin
 3. Ensure the MSVC v143 build tools and a Windows 10/11 SDK are selected.
 4. Apply the changes, then build from a Developer PowerShell or Developer Command Prompt.
 
-## Build and checks
+## Tests and fixtures
 
-Run the relevant checks before submitting changes:
+Add focused tests for new features and bug fixes. Tests must run from a clean
+checkout without LabVIEW or ignored sandbox files. Construct binary fixtures
+synthetically; shared fixture builders belong in `tests/support/`. Keep XML
+fixtures inline when they are small.
 
-```text
-cargo fmt --check
-cargo test
-cargo clippy --all-targets --all-features -- -D warnings
-```
+## Pre-commit checks
 
-Add focused tests for new features and bug fixes.
+For changes to Rust sources, `Cargo.toml`, test fixtures, or `README.md`, run
+these checks from the repository root before committing:
 
-Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+1. Check formatting with `cargo fmt --check`.
+2. Run Clippy when practical:
+   `cargo clippy --all-targets --all-features -- -D warnings`.
+3. Run both fixture scans:
 
-Tests must run from a clean checkout without LabVIEW or ignored sandbox files.
-Construct binary fixtures synthetically; shared fixture builders belong in
-`tests/support/`. Keep XML fixtures inline when they are small.
+   ```text
+   cargo run -- lint tests/fixtures --verbose --fail-on none
+   cargo run -- security tests/fixtures --verbose --fail-on none
+   ```
+
+   Inspect the findings and confirm there are no analysis errors. Use the
+   [fixture-specific configurations](tests/fixtures/README.md) when needed.
+4. Run the full `cargo test` suite last. While developing, use targeted
+   `cargo test <name>` runs; the full suite includes slow CLI integration tests.
+
+For documentation-only changes, check links and tables instead. CI also runs
+formatting, tests, and Clippy on Windows and Linux.
 
 ## Commit messages
 
@@ -73,15 +85,9 @@ Read relevant decision records in `docs/` before making design or architecture c
 
 Keep changes focused and document user-visible behavior changes.
 
-### Format atlas
+## Reporting vulnerabilities
 
-The
-[format crate's interactive documentation](https://github.com/labview-package-manager/lv-file-format/blob/main/docs/index.md)
-keeps JSON definitions separate from its viewer sources and generates a
-self-contained offline HTML page. Node.js 24 or later is needed only for
-authoring; no npm dependencies are installed. Follow the format repository's
-instructions when changing format code, and include related definition updates
-and the rebuilt page.
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Releases and installers
 
